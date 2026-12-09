@@ -1,0 +1,14 @@
+{
+  "name": "Acctivity ™",
+  "short_name": "Acctivity",
+  "description": "Daily content ideas, a posting streak, a weekly trend scout and a multi-app post composer. Works offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e3281e",
+  "icons": [
+    {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

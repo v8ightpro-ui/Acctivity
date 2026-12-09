@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Acctivity ™</title>
+<meta name="claude:search" content="Acctivity is a phone-first content app for an underground music creator: it pulls the week's and month's most viral underground music videos from TikTok, Instagram, YouTube and Facebook, turns each into a video idea with a replace button, and tracks a daily posting streak, a three-week plan and a multi-app post composer with separate captions and hashtags per platform. It looks like an iPhone app with a red record-light streak band and a bottom tab bar. It also gets visibly colder with every missed day, from fiery orange to frozen grey, and celebrates posts with confetti and record awards, plus streak rest days, a ready-to-post buffer with batch sessions, streak-rescue quick posts, weekly reviews and calendar reminders. Similar to a trend tracker plus social media scheduler.">
+<meta name="theme-color" content="#e3281e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Acctivity">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, energetic but tidy: a creator's pocket producer
+   IDEA a camera's record screen: the red REC light is the one colour; every posted day lights up like a take
+   PICTURE the streak band: a five-week grid of days that light up white on red as you post, streak number large
+   COLOUR white ground, near-black ink, record red #f0352b as full-width band and accent; night: #121011 with brighter red
+   TYPE Archivo 800 display + Inter text, system fallbacks for offline
+   LAYOUT one phone column (max 680px) with bottom tab bar; on laptop the same column centred, sheets slide over */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121011);--ink:light-dark(#171314,#f4efed);--mute:light-dark(#6a6260,#a69d9a);--line:light-dark(#ebe5e2,#2d2728);--soft:light-dark(#f6f2f0,#1d191a);--rec:light-dark(#e3281e,#ff4d43);--recd:light-dark(#b71c14,#c9302a);--card:light-dark(#ffffff,#181415)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.disp{font-family:Archivo,-apple-system,"Helvetica Neue",sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:24px;font-weight:800}
+h3{font-size:18px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+.app{max-width:680px;margin:0 auto;min-height:100%;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 10px;background:var(--rec);color:#fff}
+.mark{font:900 26px/1 Archivo,sans-serif;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+.mark i{width:12px;height:12px;border-radius:50%;background:#fff;display:inline-block;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
+.mark sup{font-size:11px;font-weight:600;margin-left:-2px}
+.top .dt{margin-left:auto;font-size:14px;opacity:.9;white-space:nowrap}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ib svg{width:22px;height:22px}
+.band{background:var(--rec);color:#fff;padding:6px 18px 22px}
+.streak{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:end}
+.big{font:900 clamp(64px,18vw,104px)/.85 Archivo,sans-serif;letter-spacing:-.04em}
+.slab{font-weight:600;font-size:16px}
+.ssub{font-size:14px;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:18px}
+.grid b{font-size:12px;font-weight:600;opacity:.8;text-align:center}
+.c{aspect-ratio:1.5;border-radius:6px;background:rgba(255,255,255,.14);position:relative}
+.c.p{background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.c.p+.c.p::before{content:"";position:absolute;left:-7px;top:40%;width:8px;height:20%;background:#fff}
+.c.p+.c.p:nth-child(7n+1)::before{display:none}
+.c.pl{background:transparent;outline:2px dashed rgba(255,255,255,.75);outline-offset:-3px}
+.c.td{outline:3px solid #fff;outline-offset:1px}
+.c.fu{background:rgba(255,255,255,.06)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:13px;opacity:.9}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:10px;border-radius:3px;background:#fff;display:inline-block}
+.legend i.o{background:transparent;outline:2px dashed #fff;outline-offset:-2px}
+.sec{padding:20px 18px 4px}
+.sec>h2{margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.soft{background:var(--soft);border-color:transparent}
+.kicker{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:6px}
+.hook{font:800 22px/1.15 Archivo,sans-serif;letter-spacing:-.01em;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.sp{justify-content:space-between}
+.btn{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--rec);border-color:var(--rec);color:#fff}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn.wide{width:100%}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--mute)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--rec);outline-offset:2px}
+.kv{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 12px;font-size:15px;margin-bottom:12px}
+.kv dt{color:var(--mute);font-weight:600}
+.kv dd{margin:0}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0}
+.steps button{min-height:44px;border:0;border-radius:10px;background:var(--soft);font-size:13px;font-weight:600;cursor:pointer;padding:4px 2px}
+.steps button.d{background:color-mix(in srgb,var(--rec) 22%,var(--soft))}
+.steps button.cur{background:var(--rec);color:#fff}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.pill.r{background:var(--rec);color:#fff}
+.pill.k{background:var(--ink);color:var(--bg)}
+.tip{font-size:17px;line-height:1.45}
+.note{font-size:13px;color:var(--mute)}
+.banner{margin:12px 18px 0;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 6px}
+input[type=text],input[type=date],input[type=number],input[type=url],textarea,select{width:100%;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-height:44px}
+textarea{min-height:96px;resize:vertical;line-height:1.45}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips .btn{flex:none}
+.cnt{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.cnt.bad{color:var(--rec);font-weight:700}
+.prev{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:12px;font-size:14px;margin-top:10px;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.plat{border-left:6px solid var(--pc,var(--rec))}
+.ph{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.ph h3{display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--pc);flex:none}
+.day{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.day .dn{font:800 30px/1 Archivo,sans-serif;text-align:right}
+.day .dw{font-size:13px;color:var(--mute);text-align:right;font-weight:600}
+.day.today .dn{color:var(--rec)}
+.slot{display:flex;flex-direction:column;gap:6px}
+.pitem{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:12px;padding:10px 12px;cursor:pointer;border:0;text-align:left;width:100%;min-height:44px}
+.pitem.done{background:color-mix(in srgb,var(--rec) 14%,var(--soft))}
+.pt{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis}
+.wkh{font:800 15px/1 Archivo,sans-serif;color:var(--mute);margin:22px 0 6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.stat{background:var(--soft);border-radius:14px;padding:12px}
+.stat b{display:block;font:800 28px/1 Archivo,sans-serif}
+.stat span{font-size:13px;color:var(--mute)}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:12px 0;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.list li:first-child{border-top:0}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk:first-child{border-top:0}
+.chk input{width:24px;height:24px;accent-color:var(--rec);flex:none;margin-top:1px}
+.src a{font-weight:600}
+details{border-top:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px;list-style-position:outside}
+.score{font:800 22px/1 Archivo,sans-serif;color:var(--rec)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.tabs nav{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs button{border:0;background:none;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute);cursor:pointer;min-height:58px}
+.tabs svg{width:24px;height:24px}
+.tabs button.on{color:var(--rec)}
+.sheet{position:fixed;inset:0;z-index:10;display:none}
+.sheet.open{display:block}
+.sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-width:680px;margin:0 auto;max-height:92%;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:8px 18px calc(24px + env(safe-area-inset-bottom,0px));animation:up .22s ease-out}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet .pn{animation:none}.spin{animation-duration:3s}.btn:active{transform:none}}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1}
+.frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.empty{color:var(--mute);font-size:15px;padding:8px 0}
+.top,.band{position:relative;transition:background .6s}
+body.t-fire .top{background:#ff4d1c}
+body.t-fire .band{background:radial-gradient(120% 70% at 15% 0%,#ffb12e 0,rgba(255,177,46,0) 55%),linear-gradient(180deg,#ff4d1c 0%,#e3281e 45%,#a3101a 100%)}
+body.t-warm .top,body.t-warm .band{background:#c4463c}
+body.t-cool .top,body.t-cool .band{background:#8d5752}
+body.t-cold .top,body.t-cold .band{background:#55606b}
+body.t-frozen .top{background:#5d7385}
+body.t-frozen .band{background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 1px,transparent 1px 10px),linear-gradient(180deg,#5d7385,#43535f)}
+.bigw{position:relative;display:grid;place-items:center;min-width:1.2em}
+.bigw svg{position:absolute;inset:-14% -18% -4%;width:136%;height:118%;pointer-events:none}
+.big{position:relative}
+body.t-fire .big{text-shadow:0 0 18px rgba(255,214,90,.9),0 0 42px rgba(255,120,30,.7)}
+body.t-frozen .big,body.t-cold .big{color:#dbe8f1;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.flame{transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite alternate}
+@keyframes flick{0%{transform:scale(1,1)}50%{transform:scale(1.04,.95)}100%{transform:scale(.97,1.06)}}
+.tier{display:inline-block;font:800 13px/1 Archivo,sans-serif;background:rgba(0,0,0,.22);padding:5px 9px;border-radius:99px;margin-bottom:6px}
+body.t-fire .tier{background:#ffd24a;color:#5a1300}
+body.t-frozen .tier{background:#dbe8f1;color:#2b3a45}
+.taxline{font:700 17px/1.3 Archivo,sans-serif;margin-top:14px;letter-spacing:-.01em}
+.c.x{background:rgba(0,0,0,.28) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M3 4l8 5-3 3 8 5 3-6 8 4' fill='none' stroke='white' stroke-opacity='.6' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.c.x2{background-color:rgba(0,0,0,.45)}
+.c.x3{background-color:rgba(190,220,240,.32);box-shadow:inset 0 0 0 1px rgba(230,245,255,.5)}
+.c.r{background:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 2px,transparent 2px 6px)}
+.c.p.h{box-shadow:0 0 10px rgba(255,214,90,.95),0 2px 0 rgba(0,0,0,.18)}
+.legend i.x{background:rgba(0,0,0,.4)}
+.legend i.r{background:repeating-linear-gradient(45deg,rgba(255,255,255,.6) 0 2px,transparent 2px 5px)}
+.receipt{background:#fffdf8;color:#1b1714;border-radius:6px;padding:20px 18px;box-shadow:0 1px 0 #e5ddd2;font-variant-numeric:tabular-nums;margin-bottom:12px;position:relative}
+.receipt h2{font-size:26px;text-align:center}
+.receipt .rl{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #cfc6ba;font-size:15px}
+.receipt .rl b{color:#c11b12;white-space:nowrap}
+.receipt .tot{font:800 20px Archivo,sans-serif;border-bottom:0;padding-top:12px}
+.receipt .stamp{display:inline-block;margin:10px 4px 0 auto;border:3px solid #c11b12;color:#c11b12;font:900 15px/1 Archivo,sans-serif;padding:5px 8px;transform:rotate(9deg);border-radius:4px;opacity:.85}
+.cel{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(20,6,4,.72);padding:20px}
+.cel canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.celc{position:relative;background:linear-gradient(180deg,#ff4d1c,#c3121b);color:#fff;border-radius:24px;padding:26px 22px;text-align:center;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.celc .plus{font:900 96px/.9 Archivo,sans-serif;letter-spacing:-.04em;text-shadow:0 0 24px rgba(255,214,90,.8)}
+.celc h2{font-size:30px;margin:12px 0 6px}
+.celc .btn{margin-top:16px;background:#fff;color:#a3101a;border-color:#fff}
+.celc .meter{background:rgba(0,0,0,.25)}
+.celc .meter i{background:#ffd24a}
+.shelf{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+.rec{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;text-align:center;font-size:12px;line-height:1.2}
+.rec svg{width:56px;height:56px}
+.rec.lock{opacity:.38}
+@media (prefers-reduced-motion:reduce){.flame{animation:none}.celc{animation:none}}
+.meter{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0 10px}
+.meter i{display:block;height:100%;background:var(--rec);border-radius:99px}
+.hist{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px;margin:8px 0 6px}
+.hist .bar{height:14px;border-radius:4px;background:var(--soft);overflow:hidden}
+.hist .bar i{display:block;height:100%;background:var(--rec)}
+.hist .bar i.lo{background:color-mix(in srgb,var(--rec) 45%,var(--soft))}
+.hist span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.risk{border-color:var(--rec);border-width:2px}
+.resc{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.bt{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid var(--line)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin:4px 0 12px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:15px;cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.vhead{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;margin-bottom:4px}
+.vhead.one{grid-template-columns:minmax(0,1fr)}
+.thumb{aspect-ratio:9/16;border-radius:14px;overflow:hidden;position:relative;background:linear-gradient(165deg,#4a2a2c,#120d0e 70%);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;border:0;cursor:pointer;text-align:left;width:100%}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb .v{position:relative;font:800 16px/1.1 Archivo,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.thumb .pf{position:absolute;top:7px;left:7px;font:700 11px/1.4 Inter,sans-serif;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:99px}
+.thumb .play{position:absolute;inset:0;margin:auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center}
+.thumb .play::after{content:"";border-left:13px solid #171314;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+.embed{width:100%;height:min(78vh,700px);border:0;border-radius:14px;background:#000;display:block;margin:4px 0 12px}
+.embed.wide{height:auto;aspect-ratio:16/9}
+.vstats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);margin:4px 0}
+.vstats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.angle{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.angle h4{margin:0 0 3px;font:700 14px/1.3 Inter,sans-serif;color:var(--rec)}
+.rank{display:grid;grid-template-columns:2em 46px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border:0;border-top:1px solid var(--line);width:100%;background:none;text-align:left;cursor:pointer;color:inherit;font-size:15px}
+.rank .n{font:800 22px/1 Archivo,sans-serif;color:var(--rec);text-align:right}
+.rank .thumb{padding:3px;border-radius:8px;cursor:inherit}
+.rank .pf{font-size:10px;top:3px;left:3px;padding:0 5px}
+.rank.sel{background:var(--soft);border-radius:12px;border-top-color:transparent}
+.pullbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--soft);border-radius:14px;padding:10px 12px 10px 14px;margin-bottom:12px;font-size:14px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--rec);animation:sp .8s linear infinite;display:inline-block;vertical-align:-3px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{color:var(--rec);font-size:14px;font-weight:600}
+ol.how{margin:8px 0 0;padding-left:1.3em}
+ol.how li{margin:6px 0}
+@media (max-width:380px){.steps button{font-size:11px}.day{grid-template-columns:3.4em minmax(0,1fr)}}
+@media (min-width:900px){.app{max-width:720px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="mark"><i></i>Acctivity <sup>™</sup></div>
+    <span class="dt" id="dt"></span>
+    <button class="ib" data-a="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+  </header>
+  <main id="view"><p class="sec">Loading Acctivity…</p></main>
+</div>
+<div class="tabs"><nav id="tabs">
+  <button data-a="tab" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>Today</button>
+  <button data-a="tab" data-v="ideas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Ideas</button>
+  <button data-a="tab" data-v="viral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5c1.2 4.2 6 5.6 6 11a6 6 0 0 1-12 0c0-2.6 1.3-4.4 2.6-5.6.1 2.3 1.2 3.6 2.6 3.6-.4-3.4-.3-6 .8-9z"/></svg>Viral</button>
+  <button data-a="tab" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
+  <button data-a="tab" data-v="post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3z"/><path d="m10 13 5-5"/></svg>Post</button>
+</nav></div>
+<div class="sheet" id="sheet"><div class="bd" data-a="close"></div><div class="pn" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="vid" accept="video/*,image/*" hidden>
+<script>
+{
+/* ---------- content library ---------- */
+const HOOKS=["I tried {t} every day for 30 days. Here's what changed.","Nobody talks about this part of {t}.","Stop doing this if you're into {t}.","The {t} mistake I made for years.","POV: you finally figured out {t}.","Rating every {t} tip I've seen online.","3 {t} things I'd tell my beginner self.","This is your sign to start {t}.","{t}, explained in 30 seconds.","Unpopular opinion: {t} is overrated. Here's why.","I asked strangers about {t}.","The cheapest way to get into {t}.","{t}: day 1 vs 1 year later.","Things in {t} that just make sense.","Watch this before you spend money on {t}.","If you're bad at {t}, try this.","A day in my life doing {t}.","I can't believe this {t} trick works.","Replying to your comment: the full {t} breakdown.","Everyone's doing {t} wrong. Here's the fix.","The {t} tier list nobody asked for.","What I'd do if I had to start {t} from zero.","How I'd learn {t} if I only had 7 days.","Small {t} habits that changed everything.","Don't scroll if you've ever struggled with {t}.","The most underrated thing in {t}.","Green flags vs red flags in {t}.","Expectation vs reality: {t}.","My hottest {t} take. Not sorry.","This took me 3 years to learn about {t}.","Doing {t} with a $0 budget.","Story time: my worst {t} moment.","You need to see this {t} before and after.","Ranking {t} from worst to best.","One thing about {t} that blew my mind this week.","Tell me you're into {t} without telling me.","I bet you didn't know this about {t}.","My exact {t} setup, nothing hidden.","Trying viral {t} hacks so you don't have to.","Answering the most asked {t} question."];
+const FORMATS=[["Talking head + text","Face to camera, hook as on-screen text in frame 1, one point per cut, end on a question."],["Green screen react","Put a post, headline or screenshot behind you and react to it point by point."],["POV skit","Act out a relatable moment from your niche. Text sets up the POV, you play it straight."],["Before / after","Show the end result first for 1 second, then rewind to how it started."],["3-step tutorial","Number the steps on screen. Each step under 8 seconds. Show the result last."],["Day in the life","8–12 quick clips of your day around the topic, voiceover or captions only."],["Tier list / ranking","Rank 5–8 things on a template. Save the controversial pick for the end."],["Myth vs fact","Say the myth, buzzer sound, then the fact with proof."],["Reply to a comment","Pin a real comment on screen and answer it. Best for building a series."],["Stitch / duet","Take a trending clip in your niche and add your expert or funny take."],["Storytime","One story, one lesson. Start in the middle of the action."],["Challenge / experiment","'I tried X for 7 days.' Daily check-ins, honest result."],["Silent aesthetic","No talking. Satisfying shots, trending audio, one line of text."],["Voiceover B-roll","Record the script first, cover it with footage that matches every sentence."],["Photo carousel","6–10 slides. Slide 1 is the hook, last slide asks for a save."],["Street / interview","Ask people one question about your topic. Fast cuts between answers."],["Behind the scenes","Show the messy process of making something. People love the work."],["Things I wish I knew","List format, 5 quick lessons, each with a visual."],["Hot take","One spicy opinion, defended in 3 reasons. Invites comments."],["Trend audio remix","Use a rising sound but make the joke about your niche."],["Timelapse transformation","Set up the phone, speed up the whole process, reveal at the end."],["Mini-series","'Part 1 of 5'. Give people a reason to follow for part 2."],["Q&A rapid fire","Answer 5 questions in 30 seconds. Text questions on screen."],["First impressions","Unbox or try something new, react honestly, give a verdict."],["Side-by-side","Split screen comparing two options, verdict at the end."]];
+const EDITS=[["Cut every pause","Remove every breath and 'um'. Jump cuts keep the pace high."],["Punch-in zooms","Scale to 110–120% on the words that matter. Alternate in and out."],["Word-by-word captions","2–4 words at a time, centre third of the screen, one keyword in colour."],["Pattern interrupt every 2–3 s","Change angle, add B-roll, zoom, or flash text so the eye never settles."],["Open on motion","First frame is mid-action, never you settling in front of the camera."],["Loop ending","Write the last line so it flows into the first. Rewatches boost reach."],["Sound effects on cuts","Whoosh on transitions, pop on text, ding on the key point. Keep them quiet."],["Beat-sync cuts","Drop beat markers on the music and cut exactly on them."],["Speed ramp","Slow into the key moment, then snap back to full speed."],["Freeze frame + text","Freeze on a reaction and stamp a caption over it."],["Split-screen compare","Two clips side by side for before/after or right vs wrong."],["1-second text hook frame","Bold hook text over the first frame for silent scrollers."],["One consistent colour preset","Same grade on every video so your feed looks like a brand."],["Progress bar","Thin bar across the top that fills as the video plays. Helps watch time."],["Arrow and circle callouts","Point at the exact thing you're talking about."],["Screen record + face cam","Small circle of your face over a screen recording for tutorials."],["Match cut","Cut between two shots with the same shape or motion for a smooth jump."],["Hand-cover transition","Cover the lens with your hand, uncover in a new outfit or place."],["B-roll over voice","Never show the talking head for more than 4 seconds without cover footage."],["Silence then sound","Kill all audio for half a second right before the reveal."],["Mask reveal","Mask one layer to wipe from the old shot into the new one."],["Reverse clip","Play a messy-to-clean moment backwards for a 'magic' moment."],["Safe-zone layout","Keep text out of the bottom 20% and right edge where app buttons sit."],["Music under voice at 10–15%","Background track low enough that every word is clear."],["Zoom-out reveal","Start tight on a detail, slowly pull back to show the full picture."],["End card question","Last 2 seconds: one question on screen that's easy to answer in a comment."]];
+const CTAS=["End with a question people can answer in one word.","Tease Part 2 so people follow.","Ask them to save it for later.","Ask which option they'd pick: A or B.","Tell them to send it to the friend who needs it.","Ask what you should test next."];
+const TIPS=["Batch it: film 3 to 5 videos in one session, then you only edit and post on weekdays.","Post at 80%. A finished good video beats a perfect one sitting in your drafts.","Pick one posting time and stick to it. Your audience learns when to expect you.","The first 2 seconds decide everything. Write the hook before you film anything else.","Remake your best performer with a new hook. Winners usually win twice.","Answer comments with videos. Each one is a free idea people already asked for.","Run three content pillars, for example teach, entertain, behind the scenes. Rotate them.","Check analytics once a week, not every hour. Look at 48-hour views, not minute-by-minute.","Watch time and rewatches beat likes. Make the video easy to finish.","Post a clean file everywhere. Instagram and YouTube push watermarked TikToks down, so export from your editor, not from TikTok.","Use 3 to 5 specific hashtags, not 30 generic ones.","Say your keywords out loud and put them in the on-screen text and caption. People search these apps like Google now.","When you hear a sound rising in your niche, save it and use it within a few days.","Face a window. Daylight from the front beats any cheap ring light.","Audio matters more than video. Film close to the phone or use a clip-on mic.","Write ideas down the moment they hit. Your best ones come in the shower and leave just as fast.","Every other day for a year beats every day for three weeks and then burning out.","Make series. 'Part 3' gives people a reason to follow.","Give people a reason to comment: ask, don't tell.","Study three creators slightly ahead of you, not the giants. Their path is the one you can copy.","A planned rest day is not a missed day. Put rest on the calendar.","Pin your best comment. It acts like a second caption.","Shorter is not always better. 20–40 seconds for tests, longer when you're telling a story.","Put text on the first frame. Lots of people scroll with the sound off.","Turn one long video into three short ones. Each strong moment can stand alone.","Test one idea with three different hooks across your platforms and keep the winner.","Log every post: topic, hook, and views after 48 hours. Patterns show up after a month.","Don't delete posts that flopped. Some take off days later.","Spend 10 minutes replying to people before and after you post.","Don't paste the same caption everywhere. Each app's audience reads differently.","Choose a cover frame. It matters on your Instagram grid and YouTube Shorts shelf.","Keep a list of hooks that stop your own scroll. That's your best research.","Keep one easy format in your rotation for low-energy days.","Plan next week on Sunday. Ten minutes of planning saves an hour of 'what do I post?'","Film B-roll whenever you're out. A library of clips makes editing days fast.","Reply to the first 10 comments fast. Early activity helps the post spread."];
+const P=[{id:"tiktok",n:"TikTok",c:"#25c2c9",cap:4000,hint:"3–5 specific tags",web:"https://www.tiktok.com/upload",app:"snssdk1233://",prof:"https://www.tiktok.com/@"},{id:"instagram",n:"Instagram Reels",c:"#d62976",cap:2200,max:5,hint:"Instagram allows 5 hashtags per post",web:"https://www.instagram.com/",app:"instagram://camera",prof:"https://www.instagram.com/"},{id:"youtube",n:"YouTube Shorts",c:"#ff0000",cap:5000,title:100,hint:"#Shorts + 2 tags; the first 3 show above the title",web:"https://studio.youtube.com/",app:"youtube://",prof:"https://www.youtube.com/@"},{id:"facebook",n:"Facebook Reels",c:"#1877f2",cap:63206,hint:"1–3 tags is plenty",web:"https://www.facebook.com/",app:"fb://",prof:"https://www.facebook.com/"},{id:"x",n:"X",c:"#777777",cap:280,hint:"1–2 tags at most",web:"https://x.com/intent/post?text=",app:"twitter://post?message=",fill:1,prof:"https://x.com/"},{id:"threads",n:"Threads",c:"#9a6bff",cap:500,max:1,hint:"Threads uses 1 topic tag per post",web:"https://www.threads.net/intent/post?text=",app:"barcelona://create?text=",fill:1,prof:"https://www.threads.net/@"}];
+const STAGES=[["idea","Idea"],["script","Script"],["film","Film"],["edit","Edit"],["posted","Posted"]];
+const MHOOKS=["POV: you found the next underground artist before everyone else","If you like {s}, you need to hear this","Nobody is talking about this song yet","Play this in the car and tell me it doesn't hit","This verse took me 3 months to write","Underground music hits different at 2am","{views} views in {d} days and nobody knows who they are","Rate this 1 to 10. Be honest.","The underground is winning this week. Here's proof.","I made this in my bedroom. Does it go?","Your favourite artist's favourite underground artist","Skip this if you only listen to the radio"];
+const MUSIC=[{n:"Same format, your track",t:"Copy this video's setup shot for shot (framing, length{dur}, what happens in the first second) but play your own song."},{n:"Snippet drop",t:"Post the hardest 10–15 seconds of your song with the lyrics on screen. Let the music carry it, the way @{a}'s video does."},{n:"Ride the sound",need:v=>v.sound&&!v.original,t:"Open with {s} for 3 seconds, then hard-cut to your own track. Caption: \"if you like {sa}, you'll like this.\""},{n:"Studio breakdown",t:"Show how you made the part of your song that hits hardest. Start on the finished drop, then rewind to the empty session."},{n:"Stitch it",need:v=>v.plat==="tiktok",t:"Stitch @{a}'s video and answer it with a verse, beat or hook of your own."},{n:"Car test",t:"Play your track in the car or on big speakers, filmed like this video. Keep the real reactions from whoever's with you."}];
+const SCENE=[{n:"Spotlight",t:"\"Underground artist you need to hear: @{a}.\" Three reasons in 20 seconds, then let their best 5 seconds play."},{n:"Why it blew up",t:"Green-screen this video behind you and break down why it got {views} views in {d} days: the hook, the sound, the timing."},{n:"Called it",need:v=>v.fans!=null,t:"\"@{a} has {fans} followers and {views} views on this. Remember I called it.\""},{n:"First listen",need:v=>!!v.sound,t:"Real first-listen reaction to {s}. Don't fake it: keep 3 seconds of your face before you say anything."},{n:"Weekly top 5",t:"Rank this week's 5 biggest underground music videos (they're all in your Viral tab). Save the most surprising one for #1."}];
+const MEDITS=[["Open on the hook","Start on the best line or the drop, never the intro."],["Lyrics synced word by word","On-screen lyrics that pop on each word, in the centre third of the screen."],["Cut on the snare","Every cut lands on a snare or kick so the edit feels like part of the beat."],["Hard cut on the drop","Switch location or angle exactly when the beat drops."],["One coloured light","Film at night with a single red or blue bulb. Instant mood, no gear."],["Handheld vs locked","Shaky handheld for the hype part, tripod-still for the calm part."],["Freeze on the 808","Freeze frame and flash one word of text on the heaviest hit."],["Waveform flash","Flash the DAW or waveform for one second to show you made it."],["Reaction cutaway","Cut to a friend's real reaction at the best moment."],["Loop it","End on the line that leads back into the start so people rewatch."]];
+const RESCUE=[["Studio snippet","10 seconds of something you're working on, lyrics on screen. No talking needed."],["One-take freestyle","15 seconds over a beat you like. Post the first take."],["Reply to a comment","Answer one comment from your last video, face to camera, 20 seconds."],["React to the #1 viral video","Stitch or react to this week's top underground video with a 10-second take."],["Photo carousel","5 photos from this week, plus one question on the last slide."],["Remix your best post","Repost your best video with a new hook in the first frame and a new caption."]];
+const MILES=[3,7,14,30,50,100,200,365];
+const QUESTIONS=["Does it go? Be honest.","1 to 10?","Should I drop the full song?","Who should I put on the remix?","What city are you listening from?"];
+const GENERIC=["fyp","foryou","foryoupage","fy","viral","trending","xyzbca","explore","explorepage","reels","fypシ","fypage"];
+const LOOK=[["TikTok #undergroundmusic","https://www.tiktok.com/tag/undergroundmusic"],["TikTok #underground","https://www.tiktok.com/tag/underground"],["Instagram #undergroundmusic","https://www.instagram.com/explore/tags/undergroundmusic/"],["TikTok Creative Center: breakout songs","https://ads.tiktok.com/business/creativecenter/inspiration/popular/music/pc/en"],["Reddit r/undergroundhiphop, top this week","https://www.reddit.com/r/undergroundhiphop/top/?t=week"]];
+const ACT_TT="clockworks~free-tiktok-scraper",ACT_IG="apify~instagram-hashtag-scraper",ACT_YT="streamers~youtube-scraper",ACT_FB="apify~facebook-video-search-scraper",PRICE={tt:0.0056,ig:0.0026,yt:0.0053,fb:0.005};
+const defAp=()=>({token:"",tt:["undergroundmusic","underground music","underground rap"],ig:["undergroundmusic","underground"],yt:["underground music","underground rap"],fb:["underground music","underground rap"],src:{tiktok:1,instagram:1,youtube:1,facebook:1},per:15,auto:true,lastWeek:null,lastMonth:null,pending:[],usage:null,v:3});
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const monday=s=>{const d=pd(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmt=s=>{const d=pd(s);return `${WD[d.getDay()]} ${MO[d.getMonth()]} ${d.getDate()}`};
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rng=seed=>{let a=seed||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const plats=on=>Object.fromEntries(P.map(p=>[p.id,{on:on.includes(p.id),cap:"",tags:"",title:"",first:""}]));
+const pdef=id=>P.find(p=>p.id===id);
+/* ---------- state ---------- */
+const KEY="acctivity.v1";
+function sampleVids(){const t=today();return Object.fromEntries([
+ {key:"s1",plat:"tiktok",url:"https://www.tiktok.com/tag/undergroundmusic",author:"sample.artist",fans:2100,text:"made this at 3am #undergroundmusic #rap",views:840000,likes:121000,shares:9100,comments:2300,created:add(t,-2),dur:14,sound:"original sound",soundAuthor:"sample.artist",original:true,tags:["undergroundmusic","rap"]},
+ {key:"s2",plat:"tiktok",url:"https://www.tiktok.com/tag/underground",author:"sample.producer",fans:8700,text:"POV: the beat you made in 20 minutes",views:312000,likes:44000,shares:3100,comments:980,created:add(t,-4),dur:22,sound:"Night Drive (sped up)",soundAuthor:"sample.band",original:false,tags:["underground","producer"]},
+ {key:"s3",plat:"instagram",url:"https://www.instagram.com/explore/tags/undergroundmusic/",author:"sample.duo",fans:null,text:"first time playing it live",views:158000,likes:17500,shares:null,comments:410,created:add(t,-5),dur:30,sound:"",soundAuthor:"",original:true,tags:["undergroundmusic","live"]},
+ {key:"s4",plat:"tiktok",url:"https://www.tiktok.com/tag/undergroundrap",author:"sample.mc",fans:41000,text:"they slept on this verse",views:2400000,likes:390000,shares:52000,comments:8800,created:add(t,-18),dur:19,sound:"original sound",soundAuthor:"sample.mc",original:true,tags:["undergroundrap"]}
+].map(v=>[v.key,{...v,sample:1,pulled:t}]))}
+function sampleState(){
+  const t=today(),posts=[],P3=["tiktok","instagram","youtube"];
+  const past=["Studio session: making the hook","Snippet: unreleased verse","Rating this week's underground drops","Car test: new beat","First listen: an artist with 2k followers","2am freestyle, one take","How I mixed the 808 on my phone","Underground artist you need to hear","Crowd hears the new track","Bedroom studio tour","Chorus snippet, lyrics on screen","Making a beat in 20 minutes"];
+  [1,2,3,4,5,6,7,8,10,11,12,13].forEach((n,i)=>posts.push({id:uid(),title:past[i],date:add(t,-n),stage:"posted",master:"",tags:"#undergroundmusic #newmusic",plat:plats(P3),done:{tiktok:1,instagram:1,youtube:1},sample:1}));
+  const p={id:uid(),title:"Snippet drop: hardest 15 seconds of the new single",date:t,stage:"edit",master:"Been sitting on this one for months. Should I drop the full song?",tags:"#undergroundmusic #newmusic #unreleased",plat:plats(["tiktok","instagram","youtube","threads"]),done:{},sample:1};
+  p.plat.youtube.title="Unreleased snippet: the hardest 15 seconds";p.plat.youtube.tags="#Shorts #undergroundmusic #newmusic";p.plat.instagram.first="Full song drops Friday.";p.plat.threads.cap="New single snippet is up. Be honest: does it go?";p.plat.threads.tags="#undergroundmusic";posts.push(p);
+  posts.push({id:uid(),title:"Car test: new beat on big speakers",date:add(t,1),stage:"script",master:"",tags:"#undergroundmusic",plat:plats(P3),done:{},sample:1});
+  posts.push({id:uid(),title:"Spotlight: underground artist of the week",date:add(t,2),stage:"idea",master:"",tags:"",plat:plats(["tiktok","instagram"]),done:{},sample:1});
+  posts.push({id:uid(),title:"Studio breakdown: how I made the drop",date:add(t,4),stage:"idea",master:"",tags:"",plat:plats(P3),done:{},sample:1});
+  return {niche:"underground music",goal:1,posts,ideas:[{id:uid(),text:"Underground music hits different at 2am (Silent aesthetic)",sample:1},{id:uid(),text:"Expectation vs reality: releasing underground music (POV skit)",sample:1}],trends:[],ritual:{},handles:{tiktok:"",instagram:"",youtube:"",facebook:"",x:"",threads:""},sets:[{name:"Underground core",tags:"#undergroundmusic #underground #undergroundrap"},{name:"New release",tags:"#newmusic #unreleased #snippet"}],cur:null,tab:"today",shuf:0,sample:1,apify:defAp(),vids:sampleVids(),used:{},vsel:{},vt:"week",vf:"all",vn:0};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+if(!S||!Array.isArray(S.posts))S=sampleState();
+{const old=S.apify||{};S.apify=Object.assign(defAp(),old);if(old.v!==3){S.apify.v=3;if(old.per===20)S.apify.per=15;S.apify.lastMonth=null}}S.vids=S.vids||(S.sample?sampleVids():{});S.used=S.used||{};S.vsel=S.vsel||{};S.vt=S.vt||"week";S.vf=S.vf||"all";S.vn=S.vn||0;S.trends=S.trends||[];if(S.tab==="scout")S.tab="viral";if(S.rest==null)S.rest=1;S.best=S.best||0;S.mile=S.mile||0;S.reviews=S.reviews||{};S.taxSeen=S.taxSeen||add(today(),-1);S.rem=Object.assign({time:"18:00",batch:0,badge:false,added:null},S.rem||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let vidFile=null,eraseArm=false;
+/* ---------- derived ---------- */
+const postedDays=()=>new Set(S.posts.filter(p=>p.stage==="posted").map(p=>p.date));
+const onDay=d=>S.posts.filter(p=>p.date===d);
+function streak(){const set=postedDays(),n=S.goal,R=S.rest||0,used={};let d=today(),c=0,gap=0;if(!set.has(d))d=add(d,-1);for(let i=0;i<1000;i++){if(set.has(d)){c++;gap=0}else{gap++;if(gap>=n){gap=0;const w=monday(d);if((used[w]||0)<R)used[w]=(used[w]||0)+1;else break}}d=add(d,-1)}return c}
+function restLeft(){if(!S.rest)return 0;const set=postedDays(),m=monday(today()),n=S.goal;let gap=0,used=0;for(let d=m;d<today();d=add(d,1)){if(set.has(d))gap=0;else{gap++;if(gap>=n){used++;gap=0}}}return Math.max(0,S.rest-used)}
+function mo(){const set=postedDays(),n=S.goal,R=S.rest||0,t=today(),first=[...set].sort()[0];let d=first?(first>add(t,-60)?first:add(t,-60)):t;
+  let sc=0,gap=0,run=0;const used={},days={},misses=[];
+  for(;d<=t;d=add(d,1)){
+    if(set.has(d)){sc++;run=0;gap=0;days[d]={t:"p",hot:sc>=7};continue}
+    if(d===t)break;gap++;if(gap<n)continue;gap=0;const w=monday(d);
+    if((used[w]||0)<R){used[w]=(used[w]||0)+1;days[d]={t:"r"};continue}
+    run++;misses.push({d,lost:sc});sc=0;days[d]={t:"x",lvl:Math.min(3,run)}}
+  const tier=run>=3?"frozen":run===2?"cold":run===1?"cool":sc>=7?"fire":sc>=3?"locked":"warm";
+  return {sc,run,days,misses,tier}}
+const TIER={fire:["On fire","#ff4d1c"],locked:["Locked in","#e3281e"],warm:["Warming up","#c4463c"],cool:["Cooling off","#8d5752"],cold:["Going cold","#55606b"],frozen:["Frozen","#5d7385"]};
+const RECORDS=[[3,"Demo tape","#b8916c"],[7,"Gold record","#e0b43a"],[14,"Platinum record","#d9dee4"],[30,"Diamond record","#8fe3ff"],[100,"Hall of fame","#ff4d43"]];
+const vinyl=c=>`<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#141012"/><circle cx="28" cy="28" r="22" fill="none" stroke="#2c2527" stroke-width="1"/><circle cx="28" cy="28" r="17" fill="none" stroke="#2c2527" stroke-width="1"/><path d="M10 20a20 20 0 0 1 14-11" stroke="rgba(255,255,255,.28)" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="28" cy="28" r="10" fill="${c}"/><circle cx="28" cy="28" r="1.8" fill="#141012"/></svg>`;
+const shelf=()=>{const b=Math.max(S.best||0,streak());return `<div class="shelf">${RECORDS.map(r=>`<div class="rec ${b>=r[0]?"":"lock"}">${vinyl(b>=r[0]?r[2]:"#6b6361")}<span><b>${r[1]}</b><br>${b>=r[0]?"Unlocked":r[0]-b+" to go"}</span></div>`).join("")}</div>`};
+function taxLine(M){const t=today(),done=postedDays().has(t);
+  if(done)return M.tier==="fire"?"Posted today. You're on fire. Keep it lit.":`Posted today. ${7-M.sc} more in a row and you catch fire.`;
+  if(!isPostDay())return "Rest day. Your streak is safe today.";
+  if(M.run>=3)return "Frozen. Post today to start thawing out.";
+  if(M.run===2)return "Two days missed. Everything's going cold.";
+  if(M.run===1)return "You missed yesterday. Your streak went cold.";
+  return M.sc?`Post today or your streak of ${M.sc} goes cold.`:"Post today to start warming up.";}
+function applyTier(M){document.body.className="t-"+M.tier;const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=TIER[M.tier][1]}
+function receipt(){const M=mo(),since=S.taxSeen||add(today(),-1),ms=M.misses.filter(x=>x.d>since);S.taxSeen=add(today(),-1);save();if(!ms.length)return;
+  const lost=ms.find(x=>x.lost>0);sheetMode="receipt";
+  openSheet(`<div class="receipt"><h2>While you were gone</h2><p style="text-align:center;font-size:14px;color:#6b6157;margin:4px 0 12px">Your streak paid for it</p>
+  ${ms.map(x=>`<div class="rl"><span>${fmt(x.d)} \u00b7 no post</span><b>Missed</b></div>`).join("")}
+  ${lost?`<div class="rl tot"><span>Streak</span><b>${lost.lost} \u2192 0</b></div>`:""}
+  <div style="display:flex"><span class="stamp">${M.tier==="frozen"?"FROZEN":"MISSED"}</span></div>
+  <p style="font-size:14px;margin-top:10px">Every day you skip, Acctivity gets colder. Post today to start warming it back up.</p></div>
+  <button class="btn pri wide" data-a="close">Make today's post</button>`)}
+function snap(){return {st:streak(),best:S.best||0}}
+function reward(b){const st=streak();if(st<=b.st)return;const nb=Math.max(b.best,st);S.best=nb;save();
+  const rec=RECORDS.filter(r=>r[0]>b.best&&r[0]<=nb).pop(),nx=RECORDS.find(r=>r[0]>nb),msg=st>=7?"You're on fire":st>=3?"Locked in":"Warming up";
+  const el=document.createElement("div");el.className="cel";el.id="cel";
+  el.innerHTML=`<canvas></canvas><div class="celc"><div class="plus">${st}</div><div style="font-weight:700">post streak</div><h2>${msg}</h2><p>Posted. ${st===7?"You just caught fire.":"Keep it going."}</p>
+  ${rec?`<div style="margin-top:16px">${vinyl(rec[2]).replace("<svg","<svg width=\"96\" height=\"96\"")}<h3 style="margin-top:6px">${rec[1]} unlocked</h3></div>`:""}
+  ${nx?`<p style="margin-top:14px;font-size:14px">${nx[0]-st} more for the ${nx[1]}</p><div class="meter"><i style="width:${Math.min(100,st/nx[0]*100)}%"></i></div>`:""}
+  <button class="btn wide" data-a="celClose">Keep going</button></div>`;
+  document.body.appendChild(el);confetti(el.querySelector("canvas"),rec?220:120)}
+function confetti(c,n){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const x=c.getContext("2d"),r=devicePixelRatio||1,W=c.width=innerWidth*r,H=c.height=innerHeight*r,cols=["#ffffff","#ffd24a","#ff4d43","#ff9a3c"];
+  const P=Array.from({length:n},()=>({x:W/2,y:H*.42,vx:(Math.random()-.5)*W*.03,vy:-(Math.random()*.03+.008)*H,s:(5+Math.random()*7)*r,c:cols[Math.floor(Math.random()*4)],a:Math.random()*6,va:(Math.random()-.5)*.35}));let f=0;
+  (function tick(){x.clearRect(0,0,W,H);for(const p of P){p.vy+=H*.0008;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++f<170&&c.isConnected)requestAnimationFrame(tick);else x.clearRect(0,0,W,H)})()}
+function isPostDay(){return !(S.goal===2&&postedDays().has(add(today(),-1)))}
+function weekCount(){const m=monday(today()),set=postedDays();let c=0;for(let i=0;i<7;i++)if(set.has(add(m,i)))c++;return c}
+const target=()=>Math.ceil(7/S.goal);
+function idea(seed){const r=rng(hash(seed)),t=(S.niche||"your niche").trim();const h=HOOKS[Math.floor(r()*HOOKS.length)].replace(/\{t\}/g,t);const f=FORMATS[Math.floor(r()*FORMATS.length)];const e1=Math.floor(r()*EDITS.length);let e2=Math.floor(r()*EDITS.length);if(e2===e1)e2=(e1+1)%EDITS.length;return{hook:h.charAt(0).toUpperCase()+h.slice(1),f,e:[EDITS[e1],EDITS[e2]],cta:CTAS[Math.floor(r()*CTAS.length)]}}
+const dayIdea=()=>idea(today()+S.niche+S.shuf);
+const tipToday=()=>TIPS[hash(today())%TIPS.length];
+const tagsOf=s=>{const out=[];for(let w of String(s||"").split(/[\s,]+/)){w=w.replace(/^#+/,"");if(w&&!out.some(x=>x.toLowerCase()==="#"+w.toLowerCase()))out.push("#"+w)}return out};
+function full(p,pid){const pl=p.plat[pid];const cap=(pl.cap.trim()||p.master||"").trim();const tg=tagsOf(pl.tags.trim()?pl.tags:p.tags);return{cap,tags:tg,text:[cap,tg.join(" ")].filter(Boolean).join("\n\n")}}
+const standalone=()=>window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+function openUrl(pid,text){const d=pdef(pid);if(standalone())return d.app+(d.fill?encodeURIComponent(text):"");return d.web+(d.fill?encodeURIComponent(text):"")}
+const curPost=()=>S.posts.find(p=>p.id===S.cur);
+function newPost(date,title){const p={id:uid(),title:title||"",date:date||today(),stage:"idea",master:"",tags:"",plat:plats(["tiktok","instagram","youtube"]),done:{}};S.posts.push(p);S.cur=p.id;save();return p}
+function nextOpenDay(){let d=today();for(let i=0;i<60;i++){if(!onDay(d).length)return d;d=add(d,1)}return today()}
+/* ---------- ui bits ---------- */
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1800)}
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||"Copied")}catch(e){const a=document.createElement("textarea");a.value=text;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();toast(ok?(msg||"Copied"):"Copy blocked here. Select the preview text and copy it.")}}
+function openSheet(html){$("#sheetBody").innerHTML=html;$("#sheet").classList.add("open")}
+function closeSheet(){$("#sheet").classList.remove("open")}
+const stepper=p=>{const k=STAGES.findIndex(s=>s[0]===p.stage);return `<div class="steps">${STAGES.map((s,i)=>`<button data-a="stage" data-v="${p.id}|${s[0]}" class="${i<k?"d":i===k?"cur":""}">${s[1]}</button>`).join("")}</div>`};
+const stagePill=p=>p.stage==="posted"?`<span class="pill r">Posted</span>`:`<span class="pill">${STAGES.find(s=>s[0]===p.stage)[1]}</span>`;
+const ideaCard=(I,label,actions)=>`<div class="card"><div class="kicker">${label}</div><p class="hook">${esc(I.hook)}</p><dl class="kv"><dt>Format</dt><dd><b>${esc(I.f[0])}</b>. ${esc(I.f[1])}</dd><dt>Edit</dt><dd><b>${esc(I.e[0][0])}</b>. ${esc(I.e[0][1])}</dd><dt>Then</dt><dd><b>${esc(I.e[1][0])}</b>. ${esc(I.e[1][1])}</dd><dt>Close</dt><dd>${esc(I.cta)}</dd></dl><div class="row">${actions}</div></div>`;
+/* ---------- viral ---------- */
+const daysAgo=s=>s?Math.round((pd(today())-pd(s))/864e5):9999;
+const agoTxt=s=>{if(!s)return "Date unknown";const d=daysAgo(s);return d<=0?"Today":d===1?"Yesterday":d+" days ago"};
+const fmtN=n=>n==null?"\u2013":n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace(/\.0$/,"")+"M":n>=1e3?(n/1e3).toFixed(n>=1e4?0:1).replace(/\.0$/,"")+"K":String(Math.round(n));
+const num=x=>{const n=Number(x);return x!=null&&x!==""&&Number.isFinite(n)&&n>=0?n:null};
+const safeUrl=u=>/^https:\/\/([a-z0-9-]+\.)*(tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch)\//i.test(u||"")?u:"";
+const PN={tiktok:["TikTok","TT"],instagram:["Instagram","IG"],youtube:["YouTube","YT"],facebook:["Facebook","FB"]};
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function parseWhen(x){if(x==null||x==="")return null;const s=String(x).trim(),now=new Date();
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)){const d=new Date(s.length===10?s+"T12:00:00":s);return isNaN(d)?null:ymd(d)}
+  if(/just now|today/i.test(s))return ymd(now);
+  if(/yesterday/i.test(s)){now.setDate(now.getDate()-1);return ymd(now)}
+  let m=s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b(?:,?\s+(\d{4}))?/i);
+  if(m){const y=m[3]?+m[3]:now.getFullYear();const d=new Date(y,MON[m[1].toLowerCase()],+m[2]);if(!m[3]&&d>now)d.setFullYear(y-1);return ymd(d)}
+  m=s.match(/(\d+)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|y)\b/i);
+  if(m){const n=+m[1],u=m[2].toLowerCase(),d=new Date();if(/^(se|mi|h)/.test(u)){}else if(u[0]==="d")d.setDate(d.getDate()-n);else if(u[0]==="w")d.setDate(d.getDate()-7*n);else if(u.startsWith("mo"))d.setMonth(d.getMonth()-n);else if(u[0]==="y")d.setFullYear(d.getFullYear()-n);return ymd(d)}
+  return null}
+const parseCount=x=>{if(x==null)return null;if(typeof x==="number")return num(x);const m=String(x).replace(/,/g,"").match(/([\d.]+)\s*([KMB])?/i);if(!m)return null;return Math.round(parseFloat(m[1])*({k:1e3,m:1e6,b:1e9}[(m[2]||"").toLowerCase()]||1))};
+const durSec=x=>{if(x==null||x==="")return null;if(typeof x==="number")return x;const p=String(x).split(":").map(Number);return p.some(isNaN)?null:p.reduce((a,b)=>a*60+b,0)};
+const tagsIn=t=>(String(t||"").match(/#[\p{L}\p{N}_]+/gu)||[]).map(x=>x.slice(1));
+const heat=v=>v.views??(v.likes!=null?v.likes*10:0);
+const metric=v=>v.views!=null?`<b>${fmtN(v.views)}</b> views`:`<b>${fmtN(v.likes)}</b> likes`;
+const pname=v=>(PN[v.plat]||["Video"])[0];
+let playing=null,pull={busy:false,msg:"",err:""};
+function vidList(r){const lim=r==="week"?7:30;return Object.values(S.vids).filter(v=>(v.created?daysAgo(v.created)<=lim:r==="month"&&daysAgo(v.pulled)<=lim)&&(S.vf==="all"||v.plat===S.vf)).sort((a,b)=>heat(b)-heat(a))}
+const avail=r=>vidList(r).filter(v=>!S.used[v.key]);
+function current(r){const av=avail(r);return av.find(v=>v.key===S.vsel[r])||av[0]||null}
+function embedUrl(v){const u=v.url||"";let m=u.match(/tiktok\.com\/.*video\/(\d+)/);if(m)return "https://www.tiktok.com/embed/v2/"+m[1];m=u.match(/instagram\.com\/(?:[^/]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);if(m)return `https://www.instagram.com/${m[1]==="p"?"p":"reel"}/${m[2]}/embed/`;
+  m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);if(m)return "https://www.youtube.com/embed/"+m[1]+"?playsinline=1";
+  if(/facebook\.com|fb\.watch/.test(u))return "https://www.facebook.com/plugins/video.php?show_text=false&href="+encodeURIComponent(u);return ""}
+const wideEmbed=v=>(v.plat==="youtube"&&!/shorts\//.test(v.url||""))||(v.plat==="facebook"&&!/\/reel\//.test(v.url||""));
+function thumb(v,big){return `${/^https:\/\//.test(v.cover||"")?`<img src="${esc(v.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}<span class="pf">${(PN[v.plat]||["",""])[big?0:1]}</span>${big?`<span class="play"></span><span class="v">${fmtN(heat(v)===v.views?v.views:v.likes)}</span>`:""}`}
+function vidIdea(v,n){
+  const r=rng(hash(v.key+"|"+n)),pick=a=>a[Math.floor(r()*a.length)],d=Math.max(1,daysAgo(v.created));
+  const ctx={a:v.author||"this creator",s:v.sound?`"${v.sound}"`:"this sound",sa:v.soundAuthor||"that artist",views:fmtN(v.views??v.likes),d:String(d),fans:v.fans!=null?fmtN(v.fans):"",dur:v.dur?` ~${Math.round(v.dur)}s`:""};
+  const fill=t=>t.replace(/\{(\w+)\}/g,(_,k)=>ctx[k]??"");
+  const m=pick(MUSIC.filter(x=>!x.need||x.need(v))),sc=pick(SCENE.filter(x=>!x.need||x.need(v)));
+  const why=[];
+  if(v.views!=null)why.push(`${fmtN(v.views)} views in ${d} day${d===1?"":"s"} (about ${fmtN(v.views/d)} a day)`);else if(v.likes!=null)why.push(`${fmtN(v.likes)} likes in ${d} day${d===1?"":"s"}`);
+  if(v.fans&&v.views){const x=v.views/v.fans;why.push(`${x>=10?Math.round(x):x.toFixed(1)}\u00d7 their ${fmtN(v.fans)} followers${x>=10?", so the idea did the work, not the fame":""}`)}
+  if(v.sound)why.push(v.original?"Their own original sound":`Sound: "${v.sound}"${v.soundAuthor?" by "+v.soundAuthor:""}`);
+  if(v.dur)why.push(`${Math.round(v.dur)} seconds long`);
+  if(v.views&&v.shares!=null&&v.shares/v.views>=0.008)why.push("Heavy sharing: people sent it to friends");
+  if(v.views&&v.comments!=null&&v.comments/v.views>=0.004)why.push("Lots of comments: it started a conversation");
+  const tags=(v.tags||[]).map(x=>String(x).replace(/^#/,"")).filter(x=>x&&!GENERIC.includes(x.toLowerCase())).slice(0,3);
+  return {hook:fill(pick(MHOOKS)),mt:m.n,m:fill(m.t),st:sc.n,s:fill(sc.t),ed:pick(MEDITS),q:pick(QUESTIONS),why,tags};
+}
+function vCard(r){
+  const v=current(r);if(!v)return "";const I=vidIdea(v,S.vn),link=safeUrl(v.url),emb=embedUrl(v),on=playing===v.key&&emb,rank=avail(r).indexOf(v)+1;
+  return `<div class="card"><div class="row sp" style="margin-bottom:8px"><div class="kicker" style="margin:0">${r==="week"?"Viral this week":"Viral this month"} \u00b7 #${rank} of ${avail(r).length}</div>${v.sample?`<span class="pill">Sample</span>`:`<span class="pill k">${pname(v)}</span>`}</div>
+  ${on?`<iframe class="embed ${wideEmbed(v)?"wide":""}" src="${esc(emb)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="Video by @${esc(v.author)}"></iframe>`:""}
+  <div class="vhead ${on?"one":""}">${on?"":`<button class="thumb" data-a="vPlay" data-v="${esc(v.key)}" aria-label="Play the video here">${thumb(v,1)}</button>`}<div>
+  <p class="hook" style="font-size:20px;margin-bottom:6px">${esc(I.hook)}</p>
+  <div class="vstats"><span>${metric(v)}</span><span>${agoTxt(v.created)}</span>${v.fans?`<span><b>${fmtN(v.fans)}</b> followers</span>`:""}</div>
+  <p class="note">@${esc(v.author)}${v.sound?` \u00b7 \u266b ${esc(v.sound)}`:""}</p>
+  ${link?`<a class="btn sm" style="margin-top:8px" href="${esc(link)}" target="_blank" rel="noopener">${v.sample?"See the real hashtag":"Watch on "+pname(v)} \u2197</a>`:""}</div></div>
+  <div class="angle"><h4>Why it popped</h4><p>${I.why.map(esc).join(" \u00b7 ")||"Not enough numbers for this one."}</p></div>
+  <div class="angle"><h4>With your music: ${esc(I.mt)}</h4><p>${esc(I.m)}</p></div>
+  <div class="angle"><h4>Covering the scene: ${esc(I.st)}</h4><p>${esc(I.s)}</p></div>
+  <div class="angle"><h4>Edit: ${esc(I.ed[0])}</h4><p>${esc(I.ed[1])}</p></div>
+  <div class="row" style="margin-top:14px"><button class="btn" data-a="vReplace" data-v="${r}">Replace</button><button class="btn" data-a="vAngle">New angle</button><button class="btn ink" data-a="vMake" data-v="${r}">Make this</button></div></div>`;
+}
+/* ---------- apify ---------- */
+async function api(path,opt={}){const r=await fetch("https://api.apify.com/v2"+path,{...opt,headers:{Authorization:"Bearer "+(S.apify.token||"").trim(),"Content-Type":"application/json"}});const tx=await r.text();if(!r.ok){let m=tx;try{m=JSON.parse(tx).error.message}catch(e){}throw new Error(r.status+": "+String(m).slice(0,160))}return tx?JSON.parse(tx):null}
+const ON=p=>!!S.apify.src[p];
+const estMonth=()=>{const a=S.apify,n=a.per,tt=ON("tiktok")?a.tt.length*n*PRICE.tt:0,yt=ON("youtube")?a.yt.length*n*PRICE.yt:0,ig=ON("instagram")?a.ig.length*n*PRICE.ig:0,fb=ON("facebook")?a.fb.length*n*PRICE.fb:0;return (tt+yt+ig+fb)*4.33+tt+yt};
+const netMsg=e=>e instanceof TypeError?"Couldn't reach Apify. Check your connection. Inside Claude's preview, outside connections are blocked, so pull from the installed app.":/^401/.test(e.message)?"Apify rejected your key. Paste it again in Settings.":/^402|^403/.test(e.message)?"Apify says this month's free credit is used up. Pulls work again next month.":"Apify error "+e.message;
+function setMsg(m){pull.msg=m;const el=document.getElementById("pullMsg");if(el)el.textContent=m}
+async function startRun(actor,input,cap,kind){const r=await api(`/acts/${actor}/runs?maxTotalChargeUsd=${cap}`,{method:"POST",body:JSON.stringify(input)});const j={actor,id:r.data.id,ds:r.data.defaultDatasetId,kind};S.apify.pending.push(j);save();return j}
+async function finishRun(j,t0){let st="";for(let i=0;i<15;i++){const r=await api(`/actor-runs/${j.id}?waitForFinish=60`);st=r.data.status;if(!/READY|RUNNING/.test(st))break;setMsg(`Scraping\u2026 ${Math.round((Date.now()-t0)/1000)}s. Keep the app open.`)}
+  const items=await api(`/datasets/${j.ds}/items?clean=true&limit=1000`)||[];ingest(items,j.kind);S.apify.pending=S.apify.pending.filter(x=>x.id!==j.id);save();return items.length}
+function ingest(items,kind){const t=today();
+  for(const it of items){if(!it||it.error||it.isAd)continue;let v;
+    if(kind==="yt"||kind==="ytm"){const url=it.url;if(!url||!/youtu/.test(url))continue;const id=it.id||(url.match(/(?:v=|shorts\/|youtu\.be\/)([A-Za-z0-9_-]{6,})/)||[])[1]||"";
+      v={key:"yt:"+(id||url),plat:"youtube",url,author:it.channelName||"",fans:num(it.numberOfSubscribers),text:it.title||"",views:parseCount(it.viewCount),likes:parseCount(it.likes),shares:null,comments:parseCount(it.commentsCount),created:parseWhen(it.date),dur:durSec(it.duration),sound:"",soundAuthor:"",original:true,cover:it.thumbnailUrl||(id?`https://i.ytimg.com/vi/${id}/hqdefault.jpg`:""),tags:tagsIn((it.title||"")+" "+(it.text||""))}}
+    else if(kind==="fb"){const url=it.videoUrl||it.url;if(!url)continue;const lab=String(it.label||""),rel=String(it.relative_time_string||""),vm=(rel+"\n"+lab).match(/([\d.,]+\s*[KMB]?)\s*views?/i),own=it.video_owner_profile||{};
+      v={key:"fb:"+((it.video&&it.video.id)||url),plat:"facebook",url,author:own.name||"",fans:null,text:it.title||it.save_description||"",views:vm?parseCount(vm[1]):null,likes:null,shares:null,comments:null,created:parseWhen(rel.split("\u00b7")[0])||parseWhen((lab.split("\n").find(l=>/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d/i.test(l))||"")),dur:durSec(it.video_duration_text),sound:"",soundAuthor:"",original:true,cover:(it.thumbnail_image&&it.thumbnail_image.uri)||"",tags:tagsIn(lab)}}
+    else if(kind==="ig"){const url=it.url||(it.shortCode?`https://www.instagram.com/reel/${it.shortCode}/`:"");if(!url)continue;const mi=it.musicInfo||{};
+      v={key:"ig:"+(it.shortCode||url),plat:"instagram",url,author:it.ownerUsername||"",fans:null,text:it.caption||"",views:num(it.videoPlayCount??it.videoViewCount??it.igPlayCount),likes:num(it.likesCount),shares:null,comments:num(it.commentsCount),created:it.timestamp?ymd(new Date(it.timestamp)):t,dur:num(it.videoDuration),sound:mi.song_name||"",soundAuthor:mi.artist_name||"",original:!!mi.uses_original_audio,cover:it.displayUrl||"",tags:Array.isArray(it.hashtags)?it.hashtags.map(String):[]}}
+    else{const url=it.webVideoUrl;if(!url)continue;const am=it.authorMeta||{},mm=it.musicMeta||{},vm=it.videoMeta||{};
+      v={key:"tt:"+(it.id||url),plat:"tiktok",url,author:am.name||"",fans:num(am.fans),text:it.text||"",views:num(it.playCount),likes:num(it.diggCount),shares:num(it.shareCount),comments:num(it.commentCount),created:it.createTimeISO?ymd(new Date(it.createTimeISO)):it.createTime?ymd(new Date(it.createTime*1000)):t,dur:num(vm.duration),sound:mm.musicName||"",soundAuthor:mm.musicAuthor||"",original:!!mm.musicOriginal,cover:vm.coverUrl||"",tags:Array.isArray(it.hashtags)?it.hashtags.map(h=>h&&(h.name||h)).filter(x=>typeof x==="string"):[]}}
+    v.pulled=t;S.vids[v.key]=Object.assign(S.vids[v.key]||{},v)}
+  for(const k in S.vids){const x=S.vids[k];if(daysAgo(x.created||x.pulled)>45)delete S.vids[k]}}
+async function usage(){try{const r=await api("/users/me/limits");S.apify.usage={used:r.data.current.monthlyUsageUsd||0,max:r.data.limits.maxMonthlyUsageUsd||5};save();const el=document.getElementById("usage");if(el)el.textContent=usageTxt()}catch(e){}}
+const usageTxt=()=>S.apify.usage?`$${S.apify.usage.used.toFixed(2)} of $${S.apify.usage.max} used this month`:"";
+async function pullNow(){
+  if(pull.busy)return;const a=S.apify;if(!a.token.trim()){pull.err="Add your free Apify key in Settings first.";render();return}
+  pull={busy:true,msg:"Starting the pull\u2026",err:""};render();const t0=Date.now();
+  try{const jobs=[...a.pending],n=a.per,cap=x=>Math.max(0.05,+(x*1.6).toFixed(2));
+    const tin=f=>({searchQueries:a.tt,searchSection:"/video",videoSearchSorting:"MOST_LIKED",videoSearchDateFilter:f,resultsPerPage:n,shouldDownloadVideos:false,shouldDownloadCovers:false,shouldDownloadSlideshowImages:false,shouldDownloadAvatars:false,shouldDownloadMusicCovers:false});
+    if(!jobs.length){
+      if(ON("tiktok")&&a.tt.length)jobs.push(await startRun(ACT_TT,tin("PAST_WEEK"),cap(a.tt.length*n*PRICE.tt),"week"));
+      if(ON("tiktok")&&a.tt.length&&(!a.lastMonth||daysAgo(a.lastMonth)>=28))jobs.push(await startRun(ACT_TT,tin("PAST_MONTH"),cap(a.tt.length*n*PRICE.tt),"month"));
+      const monthDue=!a.lastMonth||daysAgo(a.lastMonth)>=28;
+      const yin=f=>({searchQueries:a.yt,maxResults:Math.ceil(n/2),maxResultsShorts:Math.floor(n/2),maxResultStreams:0,sortingOrder:"views",dateFilter:f,transcriptionAndSubtitle:"NONE"});
+      if(ON("youtube")&&a.yt.length)jobs.push(await startRun(ACT_YT,yin("week"),cap(a.yt.length*n*PRICE.yt),"yt"));
+      if(ON("youtube")&&a.yt.length&&monthDue)jobs.push(await startRun(ACT_YT,yin("month"),cap(a.yt.length*n*PRICE.yt),"ytm"));
+      if(ON("facebook")&&a.fb.length)jobs.push(await startRun(ACT_FB,{startUrls:a.fb.map(q=>({url:"https://www.facebook.com/watch/search?q="+encodeURIComponent(q)})),resultsLimit:n*a.fb.length},cap(a.fb.length*n*PRICE.fb),"fb"));
+      if(ON("instagram")&&a.ig.length)jobs.push(await startRun(ACT_IG,{hashtags:a.ig.map(h=>h.replace(/[#\s]/g,"")),resultsType:"reels",resultsLimit:n},cap(a.ig.length*n*PRICE.ig),"ig"));}
+    setMsg(`Scraping ${jobs.length} searches. Takes 1\u20133 minutes. Keep the app open.`);
+    const got=(await Promise.all(jobs.map(j=>finishRun(j,t0)))).reduce((x,y)=>x+y,0);
+    for(const k in S.vids)if(S.vids[k].sample)delete S.vids[k];
+    a.lastWeek=today();if(jobs.some(j=>j.kind==="month"||j.kind==="ytm"))a.lastMonth=today();S.vsel={};playing=null;
+    pull={busy:false,msg:"",err:got?"":"The pull finished but found no videos. Try other search words in Settings."};if(got)toast(`Pulled ${got} viral videos`);save();usage();
+  }catch(e){pull={busy:false,msg:"",err:netMsg(e)}}
+  render();
+}
+/* ---------- consistency ---------- */
+function extraCards(){
+  const t=today(),tp=onDay(t),done=tp.some(p=>p.stage==="posted"),h=new Date().getHours(),[rh]=S.rem.time.split(":").map(Number);let out="";
+  const ready=tp.some(p=>p.stage==="edit");
+  if(!done&&isPostDay()&&!ready&&(h>=Math.min(14,rh)||mo().run>0)){const r=rng(hash(t+"rescue"));const picks=[...RESCUE].sort(()=>r()-.5).slice(0,3);
+    out+=`<div class="card risk"><div class="kicker" style="color:var(--rec)">Streak at risk</div><h3>${tp.length?"Today's post isn't ready yet.":"Nothing's planned for today."} Post one of these in 15 minutes:</h3><div style="margin-top:8px">${picks.map((x,i)=>`<div class="resc"><span><b>${esc(x[0])}</b><br><span class="note">${esc(x[1])}</span></span><button class="btn sm pri" data-a="rescue" data-v="${RESCUE.indexOf(x)}">Do it</button></div>`).join("")}</div></div>`}
+  if(!S.rem.added)out+=`<div class="card soft"><div class="kicker">Reminders are off</div><h3>Get a nudge at ${fmtTime(S.rem.time)} on posting days</h3><p class="note" style="margin:4px 0 10px">Adds alerts to your iPhone Calendar, so they work even when Acctivity is closed.</p><div class="row"><button class="btn pri" data-a="remIcs">Add reminders</button><button class="btn" data-a="settings">Change time</button></div></div>`;
+  const lm=add(monday(t),-7),d=pd(t).getDay();
+  if(!S.reviews[lm]&&[1,2,3].includes(d)&&S.posts.some(p=>p.date>=lm&&p.date<monday(t))){const set=postedDays();let n=0;for(let i=0;i<7;i++)if(set.has(add(lm,i)))n++;const best=S.posts.filter(p=>p.stage==="posted"&&p.date>=lm&&p.date<monday(t));
+    out+=`<div class="card"><div class="kicker">Weekly review</div><h3>Last week: ${n} of ${target()} posts${n>=target()?". Goal hit.":""}</h3>${best.length?`<p class="note" style="margin-top:4px">You posted: ${best.slice(0,4).map(p=>esc(p.title||"Untitled")).join(" · ")}</p>`:""}<label class="f" for="revNote">What worked, and what will you change this week?</label><textarea id="revNote" style="min-height:70px" placeholder="e.g. Snippets did best. Film on Sunday so Monday isn't a scramble."></textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-a="review" data-v="${lm}">Save review</button><button class="btn ghost" data-a="reviewSkip" data-v="${lm}">Skip</button></div></div>`}
+  const up=S.posts.filter(p=>p.date>t&&p.stage!=="posted"),rd=up.filter(p=>p.stage==="edit").length,goal=3;
+  out+=`<div class="card"><div class="row sp"><div class="kicker" style="margin:0">Ready-to-post buffer</div><span class="cnt">${rd} of ${goal} ready</span></div><div class="meter"><i style="width:${Math.min(100,rd/goal*100)}%"></i></div><p class="note">${rd>=goal?"You're ahead. A bad day can't break your streak now.":`Edited videos waiting to go out. ${goal-rd} more and a bad day can't break your streak.`}</p><button class="btn" style="margin-top:10px" data-a="batch">Start a batch session</button></div>`;
+  return out;
+}
+const fmtTime=hm=>{const[h,m]=hm.split(":").map(Number);return `${(h%12)||12}:${String(m).padStart(2,"0")} ${h<12?"am":"pm"}`};
+function batchSheet(){
+  sheetMode="batch";const t=today(),list=S.posts.filter(p=>p.date>=t&&p.stage!=="posted").sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+  openSheet(`<h2>Batch session</h2><p class="note" style="margin:6px 0 12px">Film and edit several videos in one sitting. Move each one along as you go. Aim for 3 ready to post.</p>
+  ${list.map(p=>`<div class="bt"><div class="row sp"><b style="font-size:15px">${esc(p.title||"Untitled post")}</b><span class="note">${fmt(p.date)}</span></div>${stepper(p)}</div>`).join("")||`<p class="empty">Nothing planned yet.</p>`}
+  <div class="row" style="margin-top:12px">${current("week")||current("month")?`<button class="btn" data-a="batchViral">+ Add next viral idea</button>`:""}<button class="btn" data-a="batchBlank">+ Blank post</button><button class="btn pri" data-a="close">Done</button></div>`);
+}
+let sheetMode="",firstRender=true;
+function icsText(evs){const st=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",e=x=>String(x).replace(/\\/g,"\\\\").replace(/[,;]/g,m=>"\\"+m).replace(/\n/g,"\\n"),dt=(d,hm)=>d.replace(/-/g,"")+"T"+hm.replace(":","")+"00";
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Acctivity//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Acctivity"];
+  for(const v of evs){L.push("BEGIN:VEVENT","UID:"+v.uid+"@acctivity.app","DTSTAMP:"+st,"DTSTART:"+dt(v.date,v.time),"DURATION:PT15M","SUMMARY:"+e(v.title),"DESCRIPTION:"+e(v.desc));if(v.rrule)L.push("RRULE:"+v.rrule);
+    L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e(v.title),"TRIGGER:PT0M","END:VALARM");if(v.pre)L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e(v.pre[1]),"TRIGGER:-PT"+v.pre[0]+"M","END:VALARM");L.push("END:VEVENT")}
+  L.push("END:VCALENDAR");return L.join("\r\n")}
+async function giveIcs(name,text){const blob=new Blob([text],{type:"text/calendar"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;if(!/iPhone|iPad|iPod/.test(navigator.userAgent))a.download=name;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},60000)}
+async function shareIcs(name,text){try{const file=new File([text],name,{type:"text/calendar"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==="AbortError")return}toast("Sharing files isn't available here")}
+function reminderEvents(){const t=today(),r=S.rem,wd=["SU","MO","TU","WE","TH","FR","SA"];let bd=t;while(pd(bd).getDay()!==+r.batch)bd=add(bd,1);let mo=t;while(pd(mo).getDay()!==1)mo=add(mo,1);
+  return [{uid:"post-reminder",date:t,time:r.time,title:"Time to post (Acctivity)",desc:"Open Acctivity. Today's post and viral idea are waiting. Keep the streak alive.",rrule:"FREQ=DAILY;INTERVAL="+S.goal,pre:[120,"Post in 2 hours. Film or finish editing now."]},
+   {uid:"batch-day",date:bd,time:"12:00",title:"Batch day: film 3 videos (Acctivity)",desc:"Open Acctivity and start a batch session. Three ready videos protect your streak.",rrule:"FREQ=WEEKLY;BYDAY="+wd[+r.batch]},
+   {uid:"viral-monday",date:mo,time:"10:00",title:"New week: check viral underground videos (Acctivity)",desc:"Open Acctivity's Viral tab for this week's biggest underground music videos, then plan your week.",rrule:"FREQ=WEEKLY;BYDAY=MO"}]}
+function badge(){try{if(!S.rem.badge||!navigator.setAppBadge)return;const done=onDay(today()).some(p=>p.stage==="posted");if(done||!isPostDay())navigator.clearAppBadge();else navigator.setAppBadge(1)}catch(e){}}
+function history(){const set=postedDays(),m=monday(today());let rows="";for(let w=7;w>=0;w--){const ws=add(m,-7*w);let n=0;for(let i=0;i<7;i++)if(set.has(add(ws,i)))n++;const tg=target(),pc=Math.min(100,n/tg*100);rows+=`<span>${w===0?"This week":fmt(ws).slice(4)}</span><div class="bar"><i class="${pc<60?"lo":""}" style="width:${pc}%"></i></div><span>${n}/${tg}</span>`}return rows}
+/* ---------- views ---------- */
+function vToday(){
+  const t=today(),set=postedDays(),m=monday(t),start=add(m,-28),st=streak(),wc=weekCount(),tg=target();
+  const M=mo();let cells="";for(let i=0;i<35;i++){const d=add(start,i),fut=d>t,has=onDay(d).length,x=M.days[d];cells+=x&&x.t==="x"?`<div class="c x x${x.lvl} ${d===t?"td":""}" title="${fmt(d)}: missed"></div>`:`<div class="c ${set.has(d)?"p"+(x&&x.hot?" h":""):x&&x.t==="r"?"r":fut&&has?"pl":fut?"fu":""} ${d===t?"td":""}" title="${fmt(d)}"></div>`}
+  const tp=onDay(t),posted=tp.some(p=>p.stage==="posted"),I=dayIdea(),vR=current("week")?"week":current("month")?"month":null;
+  const yPosted=set.has(add(t,-1));
+  let todayHtml;
+  if(tp.length)todayHtml=tp.map(p=>`<div class="card"><div class="row sp"><div class="kicker">${posted&&p.stage==="posted"?"Done for today":"On the plan for today"}</div>${stagePill(p)}</div><p class="hook">${esc(p.title||"Untitled post")}</p>${stepper(p)}<div class="row"><button class="btn pri" data-a="compose" data-v="${p.id}">${p.stage==="posted"?"Open post":"Write captions and post"}</button></div></div>`).join("");
+  else if(S.goal===2&&yPosted)todayHtml=`<div class="card soft"><div class="kicker">Rest day</div><p class="tip">You posted yesterday, so today is free. Good day to bank an idea or batch-film tomorrow's video.</p></div>`;
+  else todayHtml=`<div class="card soft"><div class="kicker">Nothing planned today</div><p class="tip">Use the idea below, or reshare something that did well with a new hook.</p></div>`;
+  const pic=M.tier==="fire"?`<svg viewBox="0 0 100 120" aria-hidden="true"><path class="flame" d="M50 4c6 20 30 30 30 62a30 30 0 0 1-60 0c0-14 7-23 14-29 0 11 6 18 13 18-3-19 0-34 3-51z" fill="rgba(255,214,90,.45)"/><path class="flame" style="animation-delay:-.6s" d="M52 40c4 12 17 18 17 36a19 19 0 0 1-38 0c0-8 4-13 8-17 0 7 4 11 8 11-2-11 1-20 5-30z" fill="rgba(255,240,180,.4)"/></svg>`:M.tier==="frozen"||M.tier==="cold"?`<svg viewBox="0 0 100 120" aria-hidden="true" fill="none" stroke="rgba(230,242,250,.55)" stroke-width="2" stroke-linecap="round"><path d="M18 30 34 44l-4 16 14 10M82 24 68 40l6 14-12 12M30 98l14-12 12 4 10-12"/><path d="M50 8v18M41 13l9 6 9-6M50 112V94M41 107l9-6 9 6" stroke-width="1.6"/></svg>`:"";
+  return `<section class="band"><div class="streak"><div class="bigw">${pic}<div class="big">${st}</div></div><div><span class="tier">${TIER[M.tier][0]}</span><div class="slab">post streak</div><div class="ssub">${S.goal===1?"Every day":"Every other day"} \u00b7 ${wc} of ${tg} this week</div><div class="ssub">${S.rest?`${restLeft()} rest day${restLeft()===1?"":"s"} left \u00b7 `:""}Best ${Math.max(S.best,st)}${(()=>{const nx=RECORDS.find(r=>r[0]>Math.max(S.best,st));return nx?` \u00b7 ${nx[0]-Math.max(S.best,st)} to ${nx[1]}`:""})()}</div></div></div>
+  <p class="taxline">${taxLine(M)}</p>
+  <div class="grid">${["M","T","W","T","F","S","S"].map(x=>`<b>${x}</b>`).join("")}${cells}</div>
+  <div class="legend"><span><i></i>Posted</span><span><i class="o"></i>Planned</span><span><i class="x"></i>Missed</span><span><i class="r"></i>Rest day</span></div></section>
+  ${S.sample?`<div class="banner"><span>You're looking at sample posts.</span><button class="btn sm" data-a="clearSample">Clear sample data</button></div>`:""}
+  <section class="sec"><h2>Today</h2>${todayHtml}
+  ${extraCards()}
+  ${vR?vCard(vR):`<button class="card soft" style="width:100%;text-align:left;cursor:pointer;display:block" data-a="tab" data-v="viral"><div class="kicker">Viral underground</div><h3>${S.apify.token?"Pull this week's viral videos":"Connect free viral pulls (2 minutes)"}</h3><p class="note" style="margin-top:4px">Ideas built from the most viral #undergroundmusic videos on TikTok and Instagram.</p></button>`}
+  ${ideaCard(I,"Quick idea",`<button class="btn" data-a="shuffle">Another idea</button><button class="btn" data-a="saveIdea">Save</button><button class="btn ink" data-a="planIdea">${tp.length?"Plan it":"Make it today's post"}</button>`)}
+  <div class="card soft"><div class="kicker">Tip of the day</div><p class="tip">${esc(tipToday())}</p></div>
+</section>`;
+}
+function vIdeas(){
+  const I=idea(today()+S.niche+S.shuf),t=(S.niche||"your niche").trim();
+  return `<section class="sec"><h2>Ideas</h2>
+  <label class="f" for="niche">Your niche or topic</label><input type="text" id="niche" data-k="niche" value="${esc(S.niche)}" placeholder="e.g. home fitness, car detailing, comedy">
+  <div style="height:12px"></div>
+  ${ideaCard(I,"Generated idea",`<button class="btn" data-a="shuffle">Shuffle</button><button class="btn" data-a="saveIdea">Save</button><button class="btn ink" data-a="planIdea">Plan it</button>`)}
+  <h3 style="margin:20px 0 6px">Saved ideas</h3>
+  ${S.ideas.length?`<ul class="list">${S.ideas.map(x=>`<li><span>${esc(x.text)}</span><span class="row" style="flex:none"><button class="btn sm" data-a="planSaved" data-v="${x.id}">Plan</button><button class="btn sm ghost" data-a="delIdea" data-v="${x.id}" aria-label="Delete idea">Delete</button></span></li>`).join("")}</ul>`:`<p class="empty">Nothing saved yet. Tap Save on any idea, or add your own below.</p>`}
+  <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="ownIdea" placeholder="Write an idea down before it's gone"><button class="btn" data-a="addIdea">Add</button></div>
+  <div style="margin-top:18px">
+  <details><summary>Hook bank (${HOOKS.length}) — tap to copy</summary><ul class="list">${HOOKS.map(h=>{const x=h.replace(/\{t\}/g,t);return `<li><span>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</span><button class="btn sm" data-a="copyTxt" data-v="${esc(x.charAt(0).toUpperCase()+x.slice(1))}">Copy</button></li>`}).join("")}</ul></details>
+  <details><summary>Editing playbook (${EDITS.length})</summary><ul class="list">${EDITS.map(e=>`<li><span><b>${esc(e[0])}</b><br><span class="note">${esc(e[1])}</span></span></li>`).join("")}</ul></details>
+  <details><summary>Formats (${FORMATS.length})</summary><ul class="list">${FORMATS.map(f=>`<li><span><b>${esc(f[0])}</b><br><span class="note">${esc(f[1])}</span></span></li>`).join("")}</ul></details>
+  <details><summary>All consistency tips (${TIPS.length})</summary><ul class="list">${TIPS.map(x=>`<li><span>${esc(x)}</span></li>`).join("")}</ul></details>
+  </div></section>`;
+}
+function vViral(){
+  const a=S.apify,r=S.vt,list=avail(r),all=vidList(r),cur=current(r),hasSample=Object.values(S.vids).some(v=>v.sample);
+  const setup=a.token?"":`<div class="card"><div class="kicker">Set up once, free</div><h3>Connect Apify to pull real viral videos</h3>
+  <ol class="how"><li><a href="https://console.apify.com/sign-up" target="_blank" rel="noopener">Make a free Apify account \u2197</a>. No credit card needed. The free plan gives $5 of usage a month.</li><li>Open <a href="https://console.apify.com/settings/integrations" target="_blank" rel="noopener">Settings \u2192 API &amp; Integrations \u2197</a> and copy your Personal API token.</li><li>Paste it in Acctivity's Settings (gear icon, top right) and tap Test key.</li></ol>
+  <p class="note" style="margin-top:8px">Acctivity then searches TikTok, Instagram, YouTube and Facebook for underground music once a week. With the default settings that uses about $${estMonth().toFixed(2)} of the free $5 a month. If the $5 ever runs out, pulls pause until next month and you're never charged.</p>
+  <button class="btn pri" style="margin-top:10px" data-a="settings">Paste my key</button></div>`;
+  return `<section class="sec"><h2>Viral underground</h2>${setup}
+  <div class="pullbar">${pull.busy?`<span><span class="spin"></span><span id="pullMsg">${esc(pull.msg)}</span></span>`:`<span class="note"><span>${a.lastWeek?"Pulled "+agoTxt(a.lastWeek).toLowerCase():"Not pulled yet"}</span>${a.usage?` \u00b7 <span id="usage">${usageTxt()}</span>`:""}</span><button class="btn sm pri" data-a="pullNow" ${a.token?"":"disabled"}>Pull now</button>`}</div>
+  ${pull.err?`<p class="err" style="margin:-4px 0 12px">${esc(pull.err)}</p>`:""}
+  ${hasSample?`<p class="note" style="margin-bottom:10px">These are sample videos, so you can see how it works. Your first pull replaces them with real ones.</p>`:""}
+  <div class="seg"><button class="${r==="week"?"on":""}" data-a="vRange" data-v="week">This week</button><button class="${r==="month"?"on":""}" data-a="vRange" data-v="month">This month</button></div>
+  <div class="chips" style="margin-bottom:12px">${["all","tiktok","instagram","youtube","facebook"].map(f=>`<button class="btn sm ${S.vf===f?"on":""}" data-a="vFilter" data-v="${f}">${f==="all"?"All":PN[f][0]}</button>`).join("")}</div>
+  ${cur?vCard(r):all.length?`<div class="card soft"><p>You've been through all ${all.length} videos ${r==="week"?"this week":"this month"}.</p><div class="row" style="margin-top:10px"><button class="btn" data-a="vReset">Show skipped ones again</button>${r==="week"?`<button class="btn" data-a="vRange" data-v="month">See this month</button>`:""}</div></div>`:`<div class="card soft"><p>No videos from the last ${r==="week"?"7":"30"} days yet. ${a.token?"Tap Pull now.":"Connect Apify above to pull them."}</p></div>`}
+  ${list.length>1?`<h3 style="margin:18px 0 6px">Ranked ${r==="week"?"this week":"this month"}</h3><div>${list.slice(0,40).map((v,i)=>`<button class="rank ${cur&&v.key===cur.key?"sel":""}" data-a="vPick" data-v="${esc(v.key)}"><span class="n">${i+1}</span><span class="thumb">${thumb(v)}</span><span>${metric(v)} \u00b7 ${agoTxt(v.created)}<br><span class="note">@${esc(v.author)}${v.sound?` \u00b7 \u266b ${esc(v.sound.slice(0,40))}`:""}</span></span></button>`).join("")}</div>`:""}
+  <h3 style="margin:22px 0 6px">Add a video yourself</h3>
+  <div class="card"><label class="f" for="mUrl" style="margin-top:0">TikTok, Instagram, YouTube or Facebook link</label><input type="url" id="mUrl" placeholder="https://www.tiktok.com/@artist/video/\u2026">
+  <div class="frow"><div><label class="f" for="mViews">Views</label><input type="number" inputmode="numeric" id="mViews" placeholder="250000"></div><div><label class="f" for="mFol">Their followers</label><input type="number" inputmode="numeric" id="mFol" placeholder="4000"></div></div>
+  <label class="f" for="mSound">Sound name (optional)</label><input type="text" id="mSound" placeholder="original sound">
+  <button class="btn pri" style="margin-top:12px" data-a="vAdd">Add to this week</button></div>
+  <details><summary>Look around yourself</summary><ul class="list src">${LOOK.map(x=>`<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])} \u2197</a></li>`).join("")}</ul></details>
+  </section>`;
+}
+function vPlan(){
+  const t=today(),m=monday(t),set=postedDays();let html="";
+  for(let w=0;w<3;w++){const ws=add(m,w*7);html+=`<div class="wkh">${w===0?"This week":w===1?"Next week":"Week of "+fmt(ws)}</div>`;
+    for(let i=0;i<7;i++){const d=add(ws,i),dd=pd(d),ps=onDay(d),fut=d>=t,slot=fut&&Math.round((pd(d)-pd(t))/864e5)%S.goal===0;
+      html+=`<div class="day ${d===t?"today":""}"><div><div class="dn">${dd.getDate()}</div><div class="dw">${WD[dd.getDay()]}</div></div><div class="slot">${ps.map(p=>`<button class="pitem ${p.stage==="posted"?"done":""}" data-a="compose" data-v="${p.id}"><span class="pt">${esc(p.title||"Untitled post")}</span>${stagePill(p)}</button>`).join("")}${!ps.length?(fut?(slot?`<button class="btn sm" data-a="newOn" data-v="${d}">+ Plan a post</button>`:`<span class="note" style="padding-top:8px">Rest day</span>`):`<span class="note" style="padding-top:8px">${set.has(d)?"":"No post"}</span>`):(fut?`<button class="btn sm ghost" style="align-self:flex-start" data-a="newOn" data-v="${d}">+ Another</button>`:"")}</div></div>`}}
+  return `<section class="sec"><h2>Plan</h2>
+  <div class="stats"><div class="stat"><b>${streak()}</b><span>streak</span></div><div class="stat"><b>${weekCount()}/${target()}</b><span>this week</span></div><div class="stat"><b>${S.posts.filter(p=>p.date>=t&&p.stage!=="posted").length}</b><span>coming up</span></div></div>
+  <div class="row" style="margin:6px 0 4px"><span class="note">Posting goal</span><button class="btn sm ${S.goal===1?"on":""}" data-a="goal" data-v="1">Every day</button><button class="btn sm ${S.goal===2?"on":""}" data-a="goal" data-v="2">Every other day</button></div>
+  <div class="row" style="margin:6px 0 4px"><span class="note">Rest days a week</span>${[0,1,2].map(x=>`<button class="btn sm ${S.rest===x?"on":""}" data-a="rest" data-v="${x}">${x}</button>`).join("")}</div>
+  <h3 style="margin:18px 0 0">Your records</h3>${shelf()}<p class="note">Earned by your best streak. Stay consistent and Acctivity catches fire; skip days and it goes cold, then freezes.</p>
+  <h3 style="margin:18px 0 0">Last 8 weeks</h3><div class="hist">${history()}</div><p class="note">Best streak: ${Math.max(S.best,streak())} posts.</p>
+  ${html}<p class="note" style="margin-top:16px">Tip: batch-film the next three posts on one day, then each weekday is just captions and posting.</p></section>`;
+}
+function vPost(){
+  let p=curPost();
+  const up=S.posts.filter(x=>x.stage!=="posted"&&x.date>=add(today(),-3)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!p)p=up[0]||null;if(p)S.cur=p.id;
+  const chips=`<div class="chips">${up.map(x=>`<button class="btn sm ${p&&x.id===p.id?"on":""}" data-a="compose" data-v="${x.id}">${esc(fmt(x.date).slice(4))} · ${esc((x.title||"Untitled").slice(0,22))}</button>`).join("")}<button class="btn sm pri" data-a="newPost">+ New</button></div>`;
+  if(!p)return `<section class="sec"><h2>Post</h2>${chips}<p class="empty">No drafts yet. Tap New to start one.</p></section>`;
+  const on=P.filter(x=>p.plat[x.id].on);
+  return `<section class="sec"><h2>Post</h2>${chips}
+  ${p.src?`<div class="card soft" style="margin-top:12px"><div class="kicker">Based on a viral video</div>${p.src.url?`<a class="btn sm" href="${esc(p.src.url)}" target="_blank" rel="noopener">@${esc(p.src.author)} on ${p.src.plat==="tiktok"?"TikTok":"Instagram"} \u2197</a>`:""}${p.plan?`<p style="white-space:pre-line;margin-top:10px;font-size:15px">${esc(p.plan)}</p>`:""}</div>`:""}
+  <div class="card" style="margin-top:12px"><label class="f" for="pTitle" style="margin-top:0">What's the video?</label><input type="text" id="pTitle" data-k="p.title" value="${esc(p.title)}" placeholder="Short working title">
+  <div class="frow"><div><label class="f" for="pDate">Post date</label><input type="date" id="pDate" data-c="p.date" value="${p.date}"></div><div><label class="f">Video for sharing</label><button class="btn wide" data-a="pickVid">${vidFile?esc(vidFile.name.slice(0,18)):"Attach video"}</button></div></div>
+  ${stepper(p)}
+  <label class="f" for="pCap">Main caption</label><textarea id="pCap" data-k="p.master" placeholder="Write once. Every app uses this unless you change it below.">${esc(p.master)}</textarea>
+  <label class="f" for="pTags">Main hashtags</label><input type="text" id="pTags" data-k="p.tags" value="${esc(p.tags)}" placeholder="#tag #tag #tag">
+  <div class="chips" style="margin-top:8px">${S.sets.map((s,i)=>`<button class="btn sm" data-a="useSet" data-v="${i}">+ ${esc(s.name)}</button>`).join("")}<button class="btn sm ghost" data-a="settings">Edit sets</button></div></div>
+  <h3 style="margin:18px 0 8px">Post to</h3>
+  <div class="chips">${P.map(x=>`<button class="btn sm ${p.plat[x.id].on?"on":""}" data-a="toggleP" data-v="${x.id}">${esc(x.n)}</button>`).join("")}</div>
+  <div style="height:12px"></div>
+  ${on.map(x=>{const pl=p.plat[x.id];return `<div class="card plat" style="--pc:${x.c}"><div class="ph"><h3><span class="dot"></span>${esc(x.n)}</h3><span class="cnt" id="cnt-${x.id}"></span></div>
+    ${x.title?`<label class="f" for="t-${x.id}">Title (${x.title} max)</label><input type="text" id="t-${x.id}" data-k="pl.${x.id}.title" value="${esc(pl.title)}" placeholder="Searchable title">`:""}
+    <label class="f" for="c-${x.id}">Caption for ${esc(x.n)}</label><textarea id="c-${x.id}" data-k="pl.${x.id}.cap" placeholder="Leave empty to use the main caption">${esc(pl.cap)}</textarea>
+    <label class="f" for="h-${x.id}">Hashtags for ${esc(x.n)} <span style="font-weight:400">· ${esc(x.hint)}</span></label><input type="text" id="h-${x.id}" data-k="pl.${x.id}.tags" value="${esc(pl.tags)}" placeholder="Empty = main hashtags">
+    ${x.id==="instagram"?`<label class="f" for="fc-ig">First comment</label><input type="text" id="fc-ig" data-k="pl.instagram.first" value="${esc(pl.first)}" placeholder="Optional: post this as the first comment">`:""}
+    <div class="prev" id="pv-${x.id}"></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" data-a="copyP" data-v="${x.id}">Copy caption</button>${x.title?`<button class="btn sm" data-a="copyTitle" data-v="${x.id}">Copy title</button>`:""}<button class="btn sm ghost" data-a="fillMaster" data-v="${x.id}">Start from main caption</button></div></div>`}).join("")}
+  <button class="btn pri wide" data-a="flow" style="min-height:54px;font-size:17px" ${on.length?"":"disabled"}>Post to ${on.length} app${on.length===1?"":"s"}</button>
+  <div class="row sp" style="margin-top:10px"><button class="btn sm ghost" data-a="dupPost">Duplicate</button><button class="btn sm ghost" data-a="delPost">Delete post</button></div>
+  <p class="note" style="margin-top:10px">Acctivity can't log in to your accounts. Posting from another app requires a server and each platform's approval. It copies the right caption for each app and opens the app for you, so posting everywhere takes about a minute.</p></section>`;
+}
+function counts(){
+  const p=curPost();if(!p)return;
+  P.forEach(x=>{const el=document.getElementById("cnt-"+x.id);if(!el)return;const f=full(p,x.id);const n=[...f.text].length,tc=f.tags.length;const bad=n>x.cap||(x.max&&tc>x.max)||(x.title&&[...p.plat[x.id].title].length>x.title);
+    el.className="cnt"+(bad?" bad":"");el.textContent=`${n.toLocaleString()}/${x.cap.toLocaleString()} · ${tc} tag${tc===1?"":"s"}${x.max&&tc>x.max?` (max ${x.max})`:""}${x.title?` · title ${[...p.plat[x.id].title].length}/${x.title}`:""}`;
+    const pv=document.getElementById("pv-"+x.id);if(pv)pv.textContent=f.text||"Caption preview appears here.";});
+}
+function render(){
+  $("#dt").textContent=fmt(today());
+  const v={today:vToday,ideas:vIdeas,viral:vViral,plan:vPlan,post:vPost}[S.tab]||vToday;
+  $("#view").innerHTML=v();
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.tab));
+  if(S.tab==="post")counts();
+  const st=streak();if(st>S.best)S.best=st;const ms=MILES.filter(x=>x<=st).pop();if(firstRender&&!S.mile)S.mile=ms||0;firstRender=false;if(ms&&ms>S.mile)S.mile=ms;applyTier(mo());badge();
+  save();
+}
+function go(tab){S.tab=tab;render();window.scrollTo(0,0)}
+/* ---------- sheets ---------- */
+function flowSheet(){
+  const p=curPost();if(!p)return;const on=P.filter(x=>p.plat[x.id].on);const share=!!(vidFile&&navigator.canShare&&navigator.canShare({files:[vidFile]}));
+  openSheet(`<h2>Post everywhere</h2><p class="note" style="margin:6px 0 12px">For each app: copy, open, paste, post, then tap Done. ${share?"Share sends your video straight to the app you pick.":"Attach the video in the Post tab to send it through the iPhone share sheet."}</p>
+  ${on.map((x,i)=>`<div class="card plat" style="--pc:${x.c}"><div class="ph"><h3><span class="dot"></span>${i+1}. ${esc(x.n)}</h3>${p.done[x.id]?`<span class="pill r">Done</span>`:""}</div>
+  <div class="row" style="margin-top:10px"><button class="btn sm" data-a="copyP" data-v="${x.id}">Copy caption</button>${x.title?`<button class="btn sm" data-a="copyTitle" data-v="${x.id}">Copy title</button>`:""}${x.id==="instagram"&&p.plat.instagram.first?`<button class="btn sm" data-a="copyFirst">Copy first comment</button>`:""}${share?`<button class="btn sm" data-a="shareP" data-v="${x.id}">Share video</button>`:""}<a class="btn sm ink" href="${esc(openUrl(x.id,full(p,x.id).text))}" target="_blank" rel="noopener">Open ${esc(x.n.split(" ")[0])}</a><button class="btn sm ${p.done[x.id]?"on":""}" data-a="doneP" data-v="${x.id}">${p.done[x.id]?"Done ✓":"Done"}</button></div></div>`).join("")}
+  <button class="btn pri wide" data-a="allPosted">Mark posted on all apps</button>`);
+}
+function settingsSheet(){
+  openSheet(`<h2>Settings</h2>
+  <label class="f" for="sN">Niche or topic</label><input type="text" id="sN" data-k="niche" value="${esc(S.niche)}">
+  <label class="f">Posting goal</label><div class="row"><button class="btn sm ${S.goal===1?"on":""}" data-a="goal" data-v="1">Every day</button><button class="btn sm ${S.goal===2?"on":""}" data-a="goal" data-v="2">Every other day</button></div>
+  <h3 style="margin:20px 0 4px">Reminders</h3><p class="note">Alerts go into your iPhone Calendar, so they arrive even when Acctivity is closed and you're offline. Edit or delete them in the Calendar app anytime.</p>
+  <div class="frow"><div><label class="f" for="remTime">Posting time</label><input type="time" id="remTime" data-c="rem.time" value="${esc(S.rem.time)}"></div><div><label class="f" for="remBatch">Batch-film day</label><select id="remBatch" data-c="rem.batch">${WD.map((w,i)=>`<option value="${i}" ${+S.rem.batch===i?"selected":""}>${w}</option>`).join("")}</select></div></div>
+  <p class="note" style="margin-top:8px">You'll get: a heads-up 2 hours before and a nudge at ${fmtTime(S.rem.time)} on ${S.goal===1?"every":"every other"} day, a batch-film reminder on ${WD[+S.rem.batch]}s at noon, and a Monday 10 am viral check.</p>
+  <div class="row" style="margin-top:10px"><button class="btn sm pri" data-a="remIcs">Add reminders to Calendar</button><button class="btn sm" data-a="planIcs">Add my planned posts</button><button class="btn sm ghost" data-a="remShare">Share file instead</button></div>
+  ${S.rem.added?`<p class="note" style="margin-top:6px">Added ${fmt(S.rem.added)}. If you change the time, add them again and delete the old ones in Calendar.</p>`:""}
+  <label class="chk" style="border:0;margin-top:6px"><input type="checkbox" data-a="remBadge" ${S.rem.badge?"checked":""}><span>Show a red badge on the app icon until today's post is done (installed app only)</span></label>
+  <label class="f">Rest days a week that keep your streak</label><div class="row">${[0,1,2].map(x=>`<button class="btn sm ${S.rest===x?"on":""}" data-a="rest" data-v="${x}">${x}</button>`).join("")}</div>
+  <h3 style="margin:20px 0 4px">Viral pulls (Apify, free plan)</h3><p class="note">Your key is saved only on this phone. It's never included in backups.</p>
+  <label class="f" for="apTok">Apify API key</label><input type="password" id="apTok" data-k="ap.token" value="${esc(S.apify.token)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="apify_api_\u2026">
+  <div class="row" style="margin-top:8px"><button class="btn sm" data-a="apTest">Test key</button><a class="btn sm" href="https://console.apify.com/settings/integrations" target="_blank" rel="noopener">Get my key \u2197</a><span class="note" id="apRes"></span></div>
+  <label class="f">Pull from</label><div class="chips">${Object.keys(PN).map(p=>`<button class="btn sm ${S.apify.src[p]?"on":""}" data-a="apSrc" data-v="${p}">${PN[p][0]}</button>`).join("")}</div>
+  <label class="f" for="apTT">TikTok searches, comma separated</label><input type="text" id="apTT" data-k="ap.tt" value="${esc(S.apify.tt.join(", "))}">
+  <label class="f" for="apIG">Instagram hashtags, comma separated</label><input type="text" id="apIG" data-k="ap.ig" value="${esc(S.apify.ig.join(", "))}">
+  <label class="f" for="apYT">YouTube searches, comma separated</label><input type="text" id="apYT" data-k="ap.yt" value="${esc(S.apify.yt.join(", "))}">
+  <label class="f" for="apFB">Facebook searches, comma separated</label><input type="text" id="apFB" data-k="ap.fb" value="${esc(S.apify.fb.join(", "))}">
+  <label class="f" for="apPer">Videos per search (5\u201350)</label><input type="number" inputmode="numeric" id="apPer" data-k="ap.per" value="${S.apify.per}" min="5" max="50">
+  <p class="note" style="margin-top:6px" id="apEst">About $${estMonth().toFixed(2)} a month of your free $5.</p>
+  <label class="chk" style="border:0"><input type="checkbox" data-a="apAuto" ${S.apify.auto?"checked":""}><span>Pull automatically when I open the app and it's been a week</span></label>
+  <h3 style="margin:20px 0 4px">Your accounts</h3><p class="note">Save your handles for quick links to your profiles.</p>
+  ${P.map(x=>`<label class="f" for="hd-${x.id}">${esc(x.n)}</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="hd-${x.id}" data-k="hd.${x.id}" value="${esc(S.handles[x.id]||"")}" placeholder="handle without @">${S.handles[x.id]?`<a class="btn sm" href="${esc(x.prof+encodeURIComponent(S.handles[x.id].replace(/^@/,"")))}" target="_blank" rel="noopener">Profile ↗</a>`:""}</div>`).join("")}
+  <h3 style="margin:20px 0 4px">Hashtag sets</h3>
+  ${S.sets.map((s,i)=>`<div class="card soft" style="margin-top:8px"><input type="text" data-k="set.${i}.name" value="${esc(s.name)}" aria-label="Set name"><div style="height:8px"></div><input type="text" data-k="set.${i}.tags" value="${esc(s.tags)}" aria-label="Set hashtags"><button class="btn sm ghost" data-a="delSet" data-v="${i}">Delete set</button></div>`).join("")}
+  <button class="btn sm" data-a="addSet" style="margin-top:8px">+ New set</button>
+  <h3 style="margin:20px 0 4px">Backup</h3><p class="note">Everything lives only on this phone. Copy a backup into Notes now and then.</p>
+  <div class="row" style="margin-top:8px"><button class="btn sm" data-a="backup">Copy backup</button></div>
+  <label class="f" for="restore">Restore from backup</label><textarea id="restore" placeholder="Paste a backup here"></textarea><button class="btn sm" data-a="restore" style="margin-top:8px">Restore</button>
+  <h3 style="margin:20px 0 8px">Data</h3><div class="row">${S.sample?`<button class="btn sm" data-a="clearSample">Clear sample data</button>`:""}<button class="btn sm" data-a="erase">${eraseArm?"Tap again to erase everything":"Erase everything"}</button></div>
+  <p class="note" style="margin-top:16px">Acctivity ™ · works offline · no accounts, no tracking</p>`);
+}
+/* ---------- actions ---------- */
+const A={
+  tab:v=>{closeSheet();go(v)},
+  settings:()=>{eraseArm=false;sheetMode="settings";settingsSheet()},
+  close:()=>{sheetMode="";closeSheet();render()},
+  shuffle:()=>{S.shuf++;render()},
+  saveIdea:()=>{const I=dayIdea();S.ideas.unshift({id:uid(),text:`${I.hook} (${I.f[0]})`});toast("Idea saved");render()},
+  planIdea:()=>{const I=dayIdea();const d=onDay(today()).length?nextOpenDay():today();const p=newPost(d,I.hook);p.master="";toast("Planned for "+fmt(d));go("post")},
+  planSaved:v=>{const x=S.ideas.find(i=>i.id===v);if(!x)return;const d=nextOpenDay();newPost(d,x.text);S.ideas=S.ideas.filter(i=>i.id!==v);toast("Planned for "+fmt(d));go("post")},
+  delIdea:v=>{S.ideas=S.ideas.filter(i=>i.id!==v);render()},
+  addIdea:()=>{const el=$("#ownIdea"),t=el.value.trim();if(!t)return el.focus();S.ideas.unshift({id:uid(),text:t});render()},
+  copyTxt:v=>copy(v),
+  goal:v=>{S.goal=+v;if($("#sheet").classList.contains("open"))settingsSheet();render()},
+  newOn:v=>{newPost(v);go("post")},
+  compose:v=>{S.cur=v;closeSheet();go("post")},
+  newPost:()=>{newPost(nextOpenDay());render()},
+  stage:v=>{const[id,s]=v.split("|");const p=S.posts.find(x=>x.id===id);if(!p)return;const b0=s==="posted"&&p.stage!=="posted"?snap():null;p.stage=s;if(sheetMode==="batch"&&$("#sheet").classList.contains("open"))batchSheet();render();if(b0)reward(b0)},
+  pickVid:()=>$("#vid").click(),
+  useSet:v=>{const p=curPost();if(!p)return;p.tags=tagsOf(p.tags+" "+S.sets[v].tags).join(" ");render()},
+  toggleP:v=>{const p=curPost();p.plat[v].on=!p.plat[v].on;render()},
+  fillMaster:v=>{const p=curPost();p.plat[v].cap=p.master;p.plat[v].tags=p.plat[v].tags||p.tags;render()},
+  copyP:v=>{const p=curPost();copy(full(p,v).text,`${pdef(v).n} caption copied`)},
+  copyTitle:v=>{const p=curPost();copy(p.plat[v].title||p.title,"Title copied")},
+  copyFirst:()=>{const p=curPost();copy(p.plat.instagram.first,"First comment copied")},
+  shareP:async v=>{const p=curPost(),text=full(p,v).text;await copy(text,"Caption copied. Paste it after sharing.");try{await navigator.share({files:[vidFile],text})}catch(e){}},
+  doneP:v=>{const p=curPost();p.done[v]=p.done[v]?0:1;const on=P.filter(x=>p.plat[x.id].on);if(on.every(x=>p.done[x.id])&&p.stage!=="posted"){const b0=snap();p.stage="posted";if(p.date>today())p.date=today();closeSheet();go("today");reward(b0);return}save();flowSheet()},
+  allPosted:()=>{const p=curPost(),b0=p.stage!=="posted"?snap():null;P.forEach(x=>{if(p.plat[x.id].on)p.done[x.id]=1});p.stage="posted";if(p.date>today())p.date=today();closeSheet();go("today");if(b0)reward(b0)},
+  celClose:()=>{const c=document.getElementById("cel");if(c)c.remove()},
+  flow:()=>flowSheet(),
+  dupPost:()=>{const p=curPost();const c=JSON.parse(JSON.stringify(p));c.id=uid();c.stage="idea";c.done={};c.date=nextOpenDay();delete c.sample;S.posts.push(c);S.cur=c.id;toast("Duplicated to "+fmt(c.date));render()},
+  delPost:(v,b)=>{if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Tap again to delete";return}S.posts=S.posts.filter(x=>x.id!==S.cur);S.cur=null;toast("Post deleted");render()},
+  addSet:()=>{S.sets.push({name:"New set",tags:""});settingsSheet();save()},
+  delSet:v=>{S.sets.splice(+v,1);settingsSheet();save()},
+  backup:()=>{const c=JSON.parse(JSON.stringify(S));c.apify.token="";copy(JSON.stringify(c),"Backup copied (without your Apify key). Paste it into Notes.")},
+  vRange:v=>{S.vt=v;playing=null;render()},
+  vFilter:v=>{S.vf=v;playing=null;render()},
+  vPick:v=>{S.vsel[S.vt]=v;playing=null;render();window.scrollTo({top:0,behavior:"smooth"})},
+  vPlay:v=>{playing=v;render()},
+  vAngle:()=>{S.vn++;render()},
+  vReplace:r=>{const av=avail(r),cur=current(r);if(!cur)return;S.used[cur.key]="skip";const nx=av[av.indexOf(cur)+1]||av.find(x=>x!==cur);S.vsel[r]=nx?nx.key:null;playing=null;toast(nx?"Swapped in the next viral video":"That was the last one");render()},
+  vReset:()=>{for(const k in S.used)if(S.used[k]==="skip")delete S.used[k];render()},
+  vMake:r=>{const v=current(r);if(!v)return;const I=vidIdea(v,S.vn),d=nextOpenDay(),p=newPost(d,I.hook);p.master=I.hook+"\n\n"+I.q;p.tags=tagsOf(["undergroundmusic",...I.tags].join(" ")).slice(0,4).join(" ");p.src={url:safeUrl(v.url),author:v.author,plat:v.plat};p.plan=`With your music: ${I.m}\nCovering the scene: ${I.s}\nEdit: ${I.ed[0]}. ${I.ed[1]}`;S.used[v.key]="made";save();toast("Planned for "+fmt(d));go("post")},
+  vAdd:()=>{const url=$("#mUrl").value.trim();if(!safeUrl(url)){toast("Paste a TikTok, Instagram, YouTube or Facebook link");return}const tt=/tiktok\.com/.test(url),pl=tt?"tiktok":/instagram/.test(url)?"instagram":/youtu/.test(url)?"youtube":"facebook",au=(url.match(/@([\w.]+)/)||[])[1]||(url.match(/instagram\.com\/([\w.]+)\/(?:reel|p)\//)||[])[1]||"";const key="m:"+url;S.vids[key]={key,plat:pl,url,author:au||"unknown",fans:num($("#mFol").value),text:"",views:num($("#mViews").value),likes:null,shares:null,comments:null,created:today(),dur:null,sound:$("#mSound").value.trim(),soundAuthor:"",original:/original/i.test($("#mSound").value),cover:"",tags:[],pulled:today(),manual:1};S.vsel.week=key;S.vt="week";toast("Added");render();window.scrollTo({top:0,behavior:"smooth"})},
+  pullNow:()=>pullNow(),
+  apTest:async()=>{const el=$("#apRes");el.textContent="Checking\u2026";try{const r=await api("/users/me");el.textContent="Connected as "+(r.data.username||"you");await usage();if(S.apify.usage)el.textContent+=" \u00b7 "+usageTxt()}catch(e){el.textContent=netMsg(e)}},
+  apAuto:(v,b)=>{S.apify.auto=b.checked;save()},
+  rest:v=>{S.rest=+v;if($("#sheet").classList.contains("open")&&sheetMode==="settings")settingsSheet();render()},
+  rescue:v=>{const x=RESCUE[+v];const tp=onDay(today()).find(p=>p.stage!=="posted");const p=tp||newPost(today(),x[0]);if(tp){S.cur=tp.id}p.title=p.title||x[0];p.stage="script";p.plan=(p.plan?p.plan+"\n":"")+`Rescue post: ${x[0]}. ${x[1]}`;p.src=p.src||{url:"",author:"",plat:""};save();toast("Go. You've got 15 minutes.");go("post")},
+  review:v=>{const set=postedDays();let n=0;for(let i=0;i<7;i++)if(set.has(add(v,i)))n++;S.reviews[v]={n,goal:target(),note:($("#revNote")||{}).value||""};toast("Review saved");render()},
+  reviewSkip:v=>{S.reviews[v]={skip:1};render()},
+  batch:()=>batchSheet(),
+  batchViral:()=>{const r=current("week")?"week":"month",v=current(r);if(!v)return;const I=vidIdea(v,S.vn),p=newPost(nextOpenDay(),I.hook);p.master=I.hook+"\n\n"+I.q;p.tags=tagsOf(["undergroundmusic",...I.tags].join(" ")).slice(0,4).join(" ");p.src={url:safeUrl(v.url),author:v.author,plat:v.plat};p.plan=`With your music: ${I.m}\nCovering the scene: ${I.s}\nEdit: ${I.ed[0]}. ${I.ed[1]}`;S.used[v.key]="made";save();batchSheet()},
+  batchBlank:()=>{newPost(nextOpenDay());save();batchSheet()},
+  remIcs:()=>{giveIcs("acctivity-reminders.ics",icsText(reminderEvents()));S.rem.added=today();save();toast("Tap Add All in Calendar");if(sheetMode==="settings"&&$("#sheet").classList.contains("open"))settingsSheet();render()},
+  remShare:()=>shareIcs("acctivity-reminders.ics",icsText(reminderEvents())),
+  planIcs:()=>{const t=today(),evs=S.posts.filter(p=>p.date>=t&&p.date<=add(t,21)&&p.stage!=="posted").map(p=>({uid:"post-"+p.id,date:p.date,time:S.rem.time,title:"Post: "+(p.title||"Untitled")+" (Acctivity)",desc:"Planned in Acctivity. Open the Post tab to copy captions for every app.",pre:[120,"Post in 2 hours: "+(p.title||"Untitled")]}));if(!evs.length){toast("No planned posts in the next 3 weeks");return}giveIcs("acctivity-planned-posts.ics",icsText(evs));toast(`${evs.length} posts sent to Calendar`)},
+  remBadge:async(v,b)=>{S.rem.badge=b.checked;if(b.checked){try{if("Notification" in window&&Notification.permission==="default")await Notification.requestPermission()}catch(e){}if(!navigator.setAppBadge)toast("Badges work in the installed Home Screen app")}else{try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}}save();badge()},
+  apSrc:(v,b)=>{S.apify.src[v]=S.apify.src[v]?0:1;b.classList.toggle("on",!!S.apify.src[v]);const es=document.getElementById("apEst");if(es)es.textContent=`About $${estMonth().toFixed(2)} a month of your free $5.`;save()},
+  restore:()=>{try{const d=JSON.parse($("#restore").value);if(!Array.isArray(d.posts))throw 0;const tok=S.apify.token;S=d;S.apify=Object.assign(defAp(),S.apify||{});if(!S.apify.token)S.apify.token=tok;S.vids=S.vids||{};S.used=S.used||{};S.vsel=S.vsel||{};save();closeSheet();toast("Restored");go("today")}catch(e){toast("That doesn't look like an Acctivity backup")}},
+  clearSample:()=>{S.posts=S.posts.filter(p=>!p.sample);S.ideas=S.ideas.filter(p=>!p.sample);S.trends=S.trends.filter(p=>!p.sample);for(const k in S.vids)if(S.vids[k].sample)delete S.vids[k];S.sample=0;S.cur=null;closeSheet();toast("Sample data cleared");render()},
+  erase:()=>{if(!eraseArm){eraseArm=true;settingsSheet();return}const fresh=sampleState();S={...fresh,posts:[],ideas:[],trends:[],vids:{},sample:0,niche:""};eraseArm=false;closeSheet();toast("Everything erased");go("today")}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;if(b.tagName==="INPUT"&&b.type==="checkbox"){A[b.dataset.a]?.(b.dataset.v,b,e);return}const f=A[b.dataset.a];if(f){if(b.tagName!=="A")e.preventDefault();f(b.dataset.v,b,e)}});
+document.addEventListener("input",e=>{const el=e.target,k=el.dataset.k;
+  if(!k)return;const p=curPost(),parts=k.split(".");
+  if(k==="niche")S.niche=el.value;
+  else if(parts[0]==="p"&&p)p[parts[1]]=el.value;
+  else if(parts[0]==="pl"&&p)p.plat[parts[1]][parts[2]]=el.value;
+  else if(parts[0]==="hd")S.handles[parts[1]]=el.value.replace(/^@/,"");
+  else if(parts[0]==="set")S.sets[+parts[1]][parts[2]]=el.value;
+  else if(parts[0]==="ap"){const a=S.apify,f=parts[1];if(f==="token")a.token=el.value.trim();else if(f==="tt"||f==="ig"||f==="yt"||f==="fb")a[f]=el.value.split(",").map(x=>x.trim()).filter(Boolean);else if(f==="per")a.per=Math.min(50,Math.max(5,+el.value||20));const es=document.getElementById("apEst");if(es)es.textContent=`About $${estMonth().toFixed(2)} a month of your free $5.`}
+  save();counts();});
+document.addEventListener("change",e=>{const el=e.target;if(el.dataset.c==="rem.time"&&el.value){S.rem.time=el.value;save();settingsSheet();render();return}if(el.dataset.c==="rem.batch"){S.rem.batch=+el.value;save();settingsSheet();return}if(el.dataset.c==="p.date"){const p=curPost();if(p&&el.value){p.date=el.value;render()}}if(el.dataset.k==="niche"&&S.tab==="ideas")render()});
+$("#vid").addEventListener("change",e=>{vidFile=e.target.files[0]||null;if(vidFile)toast("Video attached");render()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classList.contains("open"))A.close();if(e.key==="Enter"&&e.target.id==="ownIdea")A.addIdea()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.tab==="today")render()});
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&window.self===window.top)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+document.addEventListener("error",e=>{if(e.target&&e.target.tagName==="IMG")e.target.remove()},true);
+render();
+setTimeout(receipt,300);document.addEventListener("visibilitychange",()=>{if(!document.hidden)receipt()});
+if(S.apify.token&&(S.apify.pending.length||(S.apify.auto&&(!S.apify.lastWeek||daysAgo(S.apify.lastWeek)>=7))))setTimeout(pullNow,800);
+}
+</script>
+</body>
+</html>
